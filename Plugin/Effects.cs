@@ -44,20 +44,20 @@ public static unsafe partial class Figure
         if (a.Cast > 0.1f && a.Down < 0.3f && p.Rig != Rig.Critter)
         {
             // it gathers between the hands, before the jaws, in the middle of a machine
-            var at = p.Rig switch { Rig.Beast => b[Puppet.Jaw].On(new(0, 0, -0.32f)), Rig.Machine => b[Puppet.Pelvis].On(new(0, 0, -0.30f)), _ => a.Style % 6 == 1 ? b[Puppet.Tool].On(new(0, p.Arm is Arm.Staff or Arm.Brush ? p.Reach : 0, 0)) : (b[Puppet.ForeL].On(new(0, -p.Fore, 0)) + b[Puppet.ForeR].On(new(0, -p.Fore, 0))) / 2 };
-            var r = (0.10f + 0.24f * a.Charge) * (1 + 0.12f * MathF.Sin(17 * a.Time)) * metre * MathF.Max(1, p.Tall / 2.2f);
+            var at = p.Rig switch { Rig.Beast or Rig.Serpent or Rig.Crawler or Rig.Flyer or Rig.Strider => b[p.Mouth.Bone].On(p.Mouth.At), Rig.Idol or Rig.Kraken => b[Puppet.Head].On(new(0, 0.10f, -0.45f)), Rig.Machine => b[Puppet.Pelvis].On(new(0, 0, -0.30f)), _ => a.Style % Motions.Cast.Length is 1 or 6 ? b[Puppet.Tool].On(new(0, p.Arm is Arm.Staff or Arm.Brush ? p.Reach : 0, 0)) : (b[Puppet.ForeL].On(new(0, -p.Fore, 0)) + b[Puppet.ForeR].On(new(0, -p.Fore, 0))) / 2 };
+            var r = (0.10f + 0.24f * a.Charge) * (1 - 0.35f * look.Hush) * (1 + 0.12f * MathF.Sin(17 * a.Time)) * metre * MathF.Max(1, p.Tall / 2.2f);
             var q = pose.On(at);
             pen.Glow(q, new(2.1f * r), Shine(tint.Mid, 0.55f * a.Cast * look.Bright));
-            pen.Glow(q, new(0.75f * r), Shine(tint.Light, 0.90f * a.Cast * look.Bright));
+            pen.Glow(q, new(0.75f * r), Shine(tint.Light, (0.90f - 0.25f * look.Hush) * a.Cast * look.Bright));
         }
         if (p.Rig != Rig.Human || a.Do is not { } move || a.At <= 0 || a.Down > 0.3f)
         {
-            // the paw or the arm of a machine lands
-            if (p.Rig is not (Rig.Human or Rig.Critter) && a.At is > 0.32f and < 0.7f && a.Way < 10 && a.Down < 0.3f)
+            // the paw, the tail, the arm of a machine lands
+            if (p.Rig is not (Rig.Human or Rig.Critter) && a.At > 0 && a.Way is < Moves.BeastWays or >= Feats.First and < Feats.Rest && a.Down < 0.3f && a.At - Feats.Lands(p.Rig, a.Way) + 0.10f is > 0 and < 0.36f and var gone)
             {
-                var f = 1 - (a.At - 0.32f) / 0.38f;
-                var at = p.Rig == Rig.Machine ? b[Puppet.Pelvis].On(new(0, 0, -0.45f)) : a.Way switch { 1 => b[Puppet.ForeL].On(new(0, -p.Fore, -0.1f)), 2 => b[Puppet.ForeR].On(new(0, -p.Fore, -0.1f)), 4 => b[Puppet.Tail3].On(new(0, -0.3f, 0)), _ => b[Puppet.Jaw].On(new(0, 0, -0.25f)) };
-                pen.Glow(pose.On(at), new((0.25f + 0.35f * (1 - f)) * metre), Shine(tint.Light, 0.6f * f * f * look.Bright));
+                var f = 1 - gone / 0.36f;
+                var at = p.Rig is Rig.Machine or Rig.Idol ? b[Puppet.Pelvis].On(new(0, 0, -0.45f)) : Feats.Limb(p.Rig, a.Way) switch { 1 => b[Puppet.ForeL].On(new(0, -p.Fore, -0.1f)), 2 => b[Puppet.ForeR].On(new(0, -p.Fore, -0.1f)), 3 => b[Puppet.Tail3].On(new(0, -0.3f, 0)), _ => b[p.Mouth.Bone].On(p.Mouth.At * new Vector3(1, 1, 0.8f)) };
+                pen.Glow(pose.On(at), new((0.25f + 0.35f * (1 - f)) * metre), Shine(tint.Light, (0.6f - 0.3f * look.Hush) * f * f * look.Bright));
             }
             return;
         }
@@ -117,11 +117,11 @@ public static unsafe partial class Figure
             return;
         var place = move.Flash == 3 ? b[Puppet.Chest].On(new(0, 0.45f * p.Trunk, 0)) : move == Motions.Reach || move == Motions.Sweep ? left : p.Arm is Arm.Staff or Arm.Brush && move.Flash == 1 ? b[Puppet.Tool].On(new(0, p.Reach, 0)) : (left + right) / 2;
         var spot = pose.On(place);
-        var size = (move.Flash == 3 ? 0.85f : 0.42f) * metre * (late >= 0 ? 0.7f + 2.2f * MathF.Min(0.35f, late) : 0.5f);
+        var size = (move.Flash == 3 ? 0.85f : 0.42f) * (1 - 0.45f * look.Hush) * metre * (late >= 0 ? 0.7f + 2.2f * MathF.Min(0.35f, late) : 0.5f);
         var shade = move.Flash == 2 ? new Vector3(0.40f, 1, 0.60f) : hot;
         pen.Glow(spot, new(1.6f * size), Shine(move.Flash == 2 ? new(0.10f, 0.75f, 0.35f) : tint.Mid, 0.55f * flash * look.Bright));
         pen.Glow(spot, new(0.55f * size), Shine(shade, 0.95f * flash * look.Bright));
-        if (late >= 0 && move.Flash != 1)
+        if (late >= 0 && move.Flash != 1 && look.Hush < 0.5f)
         {
             // a ring that opens on the floor
             var (r, c) = (0.35f + 2.4f * late, Shine(shade, 0.8f * flash * look.Bright));

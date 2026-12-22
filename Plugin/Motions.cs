@@ -6,10 +6,10 @@ namespace Afterimage;
 // The moves people know, each a handful of drawn poses (keys) that melt into each other: blows for every kind of weapon, shots, spells,
 // power-ups, what they do for a friend, how they stand about, duck, cheer. A key only names the joints it cares about; the others go
 // on doing what they did (somebody who runs goes on running while the arms strike). Angles as in Moves.cs.
-public static class Motions
+public static partial class Motions
 {
     // joints
-    public const int Lean = 0, Twist = 1, Side = 2, HeadX = 3, HeadY = 4, Ru = 5, Ro = 6, Rb = 7, Ra = 8, Lu = 9, Lo = 10, Lb = 11, La = 12, ThL = 13, KnL = 14, ThR = 15, KnR = 16, Air = 17, Fwd = 18, Spin = 19, Count = 20;
+    public const int Lean = 0, Twist = 1, Side = 2, HeadX = 3, HeadY = 4, Ru = 5, Ro = 6, Rb = 7, Ra = 8, Lu = 9, Lo = 10, Lb = 11, La = 12, ThL = 13, KnL = 14, ThR = 15, KnR = 16, Air = 17, Fwd = 18, Spin = 19, Flip = 20, Count = 21;
 
     public sealed class Move(string name, float seconds, bool blade, params (float At, float[] Joints)[] keys)
     {
@@ -26,8 +26,8 @@ public static class Motions
 
     private const float X = float.NaN;
     private static float[] K(float lean = X, float twist = X, float side = X, float headX = X, float headY = X, float ru = X, float ro = X, float rb = X, float ra = X, float lu = X, float lo = X, float lb = X, float la = X,
-        float thL = X, float knL = X, float thR = X, float knR = X, float air = X, float fwd = X, float spin = X)
-        => [lean, twist, side, headX, headY, ru, ro, rb, ra, lu, lo, lb, la, thL, knL, thR, knR, air, fwd, spin];
+        float thL = X, float knL = X, float thR = X, float knR = X, float air = X, float fwd = X, float spin = X, float flip = X)
+        => [lean, twist, side, headX, headY, ru, ro, rb, ra, lu, lo, lb, la, thL, knL, thR, knR, air, fwd, spin, flip];
 
     // ---------------------------------------------------------------- blows
     public static readonly Move
@@ -165,7 +165,12 @@ public static class Motions
     public static readonly Move[] All;
     static Motions()
     {
-        All = [Chop, Slash, Backhand, Rising, Thrust, Whirl, Leap, Twin, Cross, Kick, Uppercut, Smash, Stomp, Draw, DrawHigh, DrawLow, Shoot, Burst, HopShot, Push, Sky, Sweep, Ring, Plant, Power, Raise, Salute, Sign, Guard, Reach, Gift, Revive, Double, Low, Drop, Spinkick, Toss, Roar, Drag, Grab, Wring, Halo, Lift, Pound, Twirl, .. Idle, .. Proud, .. Joy];
+        Make();
+        (Idle, Proud, Joy, Cast) = ([.. Idle, .. _idleMore], [.. Proud, .. _proudMore], [.. Joy, .. _joyMore], [.. Cast, .. _castMore]);
+        (_self, _tank, _friend, _foe) = ([.. _self, .. _selfMore], [.. _tank, .. _tankMore], [.. _friend, .. _friendMore], [.. _foe, .. _foeMore]);
+        (Recoils, Braces, Kneels, Dashes) = ([Recoil, .. _recoil], [Brace, .. _brace], [Kneel, .. _kneel], [Dash, .. _dash]);
+        Share();
+        All = [Chop, Slash, Backhand, Rising, Thrust, Whirl, Leap, Twin, Cross, Kick, Uppercut, Smash, Stomp, Draw, DrawHigh, DrawLow, Shoot, Burst, HopShot, Push, Sky, Sweep, Ring, Plant, Power, Raise, Salute, Sign, Guard, Reach, Gift, Revive, Double, Low, Drop, Spinkick, Toss, Roar, Drag, Grab, Wring, Halo, Lift, Pound, Twirl, .. More(), .. Idle, .. Proud, .. Joy];
         for (var i = 0; i < All.Length; ++i)
             All[i].Id = i;
     }
@@ -178,25 +183,16 @@ public static class Motions
     {
         static Move Pick(Move[] of, uint n) => of[(int)((n * 2654435761u >> 8) % (uint)of.Length)];
         if (foe)
-            return kind == 7 ? Pick([Slash, Backhand, Chop], action + 1) : arm is Arm.Bow ? Pick(_bow, action) : arm is Arm.Gun ? Pick(_gun, action) : Magic(arm) && action % 3 != 0 ? Pick(_magic, action) : Pick(_foe, action);
+            return kind == 7 ? Pick([Slash, Backhand, Chop], action + 1) : arm is Arm.Bow or Arm.Gun || Magic(arm) && action % 3 != 0 ? Pick(_of[(int)arm], action) : Pick(_foe, action);
         switch (kind)
         {
             case 4: return arm is Arm.Bow ? DrawHigh : arm is Arm.Gun ? Burst : Magic(arm) ? Sky : Leap;
             case 6: return Revive;
             case 5: return Pick(_friend, action);
             case 3: return arm is Arm.Daggers ? Pick([Sign, Sign, Slash, Backhand], action) : tank ? Pick(_tank, action) : Pick(_self, action);
-            case 2: return Pick(_magic, action);
+            case 2: return Pick(Magic(arm) ? _of[(int)arm] : _magic, action);
         }
-        return arm switch
-        {
-            Arm.Bow => Pick(_bow, action),
-            Arm.Gun => Pick(_gun, action),
-            Arm.Staff or Arm.Book or Arm.Globe or Arm.Nouliths or Arm.Brush => Pick(_magic, action),
-            Arm.Fists or Arm.Claws => Pick(_fists, action),
-            Arm.Daggers or Arm.Twins or Arm.Chakrams => Pick(_pair, action),
-            Arm.Lance or Arm.Scythe => Pick(_pole, action),
-            _ => Pick(_one, action),
-        };
+        return Pick(_of[(int)arm], action);
     }
 
     // ---------------------------------------------------------------- the melting
@@ -218,18 +214,20 @@ public static class Motions
         {
             var own = j[i];
             var (va, vb) = (a == null || float.IsNaN(a[i]) ? own : a[i], b == null || float.IsNaN(b[i]) ? own : b[i]);
-            if (i == Spin)
-                (va, vb) = (Turned(m, k - 1), b == null ? Turned(m, k - 1) : Turned(m, k)); // a full turn stays one: nobody unwinds
+            if (i is Spin or Flip)
+                (va, vb) = (Turned(m, k - 1, i), Turned(m, b == null ? k - 1 : k, i)); // a full turn stays one: nobody unwinds
+            if (i is Ra or La && b == null)
+                vb = own + MathF.Tau * MathF.Round((va - own) / MathF.Tau); // nor does a weapon come back the long way
             var w = weight * (i is >= ThL and <= KnR or Fwd ? legs : 1);
             j[i] += (va + (vb - va) * f - own) * w;
         }
     }
 
-    private static float Turned(Move m, int k)
+    private static float Turned(Move m, int k, int which)
     {
         for (; k >= 0; --k)
-            if (!float.IsNaN(m.Keys[k].Joints[Spin]))
-                return m.Keys[k].Joints[Spin];
+            if (!float.IsNaN(m.Keys[k].Joints[which]))
+                return m.Keys[k].Joints[which];
         return 0;
     }
 

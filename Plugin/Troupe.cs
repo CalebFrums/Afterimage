@@ -16,8 +16,8 @@ public sealed partial class View
         public float Turn, Speed, Run, Veer, Cast, Charge, Down, Stride, Wait, Time, Big, Dash, Brace, Tired, Hurt, Pain, Rise;
         public Motions.Move? Do, Next;  // what they do right now, what comes after it
         public float Into, Long = 0.7f;   // how far through it; how long it takes, for those who have no moves of the library
-        public int Way, NextWay, Style, Fall;
-        public double Did = -9, HurtAt = -9, Calm = -9, Party = -1;    // when they last did something, were hit, had nothing to do; when they cheer
+        public int Way, NextWay, Style, Fall, Flinch;
+        public double Did = -9, HurtAt = -9, ShedAt = -9, Calm = -9, Party = -1;    // when they last did something, were hit, had nothing to do; when they cheer
         public bool Was, Dead;
         public readonly float[] Last = [.. Enumerable.Repeat(float.NaN, Motions.Count)];
         public double Seen, Came = -9, Drawn = -9;
@@ -46,13 +46,40 @@ public sealed partial class View
         _players.Clear();
         _won = false;
         _dealt = 0;
-        _deck = [.. Enumerable.Range(0, Wardrobe.Looks)];
-        var dice = new Dice(_luck | 1);
-        for (var i = _deck.Length - 1; i > 0; --i)
+        _deck = Shuffled(Wardrobe.Looks, _luck | 1);
+        _models.Clear();
+    }
+
+    private static int[] Shuffled(int n, uint seed)
+    {
+        int[] deck = [.. Enumerable.Range(0, n)];
+        var dice = new Dice(seed);
+        for (var i = n - 1; i > 0; --i)
         {
             var j = Math.Min(i, (int)(dice.Next() * (i + 1)));
-            (_deck[i], _deck[j]) = (_deck[j], _deck[i]);
+            (deck[i], deck[j]) = (deck[j], deck[i]);
         }
+        return deck;
+    }
+
+    // which body a boss gets: from a deck of all there are, so none comes back before all the others had their turn, and never twice in
+    // a row. During a pull it keeps it; a second boss in the same fight gets the next one
+    private readonly Dictionary<int, int> _models = [];
+    private int[] _bosses = [];
+    private int _bossNext;
+    private int Model(int key)
+    {
+        if (_models.TryGetValue(key, out var known))
+            return known;
+        if (_bossNext >= _bosses.Length)
+        {
+            var last = _bosses.Length > 0 ? _bosses[^1] : -1;
+            _bosses = Shuffled(Wardrobe.Bosses.Length, _luck * 7 | 1);
+            if (_bosses[0] == last)
+                (_bosses[0], _bosses[^1]) = (_bosses[^1], _bosses[0]);
+            _bossNext = 0;
+        }
+        return _models[key] = _bosses[_bossNext++];
     }
 
     private static float Round(float a) { a %= MathF.Tau; return a > MathF.PI ? a - MathF.Tau : a < -MathF.PI ? a + MathF.Tau : a; }
@@ -119,7 +146,7 @@ public sealed partial class View
             if ((p.Body == null || p.Job != b.Job && !b.Has(Radar.Is.Foe)) && made < 1) // one a frame: nobody notices that the others come a moment later
             {
                 var seed = _luck * 31 + (uint)b.Id;
-                p.Body = !b.Has(Radar.Is.Foe) && !Shapes.OwnBody(p.Shape) ? Wardrobe.Changed(seed, p.Shape, 280) : b.Has(Radar.Is.Boss) ? Wardrobe.Foe(seed, 1000) : b.Has(Radar.Is.Foe) ? Wardrobe.Add(seed, 280) : Wardrobe.Mate(seed, p.Look, b.Job, b.Has(Radar.Is.Alliance) ? 70 : 280);
+                p.Body = !b.Has(Radar.Is.Foe) && !Shapes.OwnBody(p.Shape) ? Wardrobe.Changed(seed, p.Shape, 280) : b.Has(Radar.Is.Boss) ? Wardrobe.Foe(seed, 1000, Model(b.Key)) : b.Has(Radar.Is.Foe) ? Wardrobe.Add(seed, 280) : Wardrobe.Mate(seed, p.Look, b.Job, b.Has(Radar.Is.Alliance) ? 70 : 280);
                 (p.Job, made) = (b.Job, made + 1);
             }
             var to = new Vector2(b.X, b.Z);
@@ -227,8 +254,8 @@ public sealed partial class View
     {
         if (p.Body == null || p.Dead)
             return;
-        Begin(p, Motions.Roar, p.Body.Rig == Rig.Machine ? 3 : 5);
-        p.Long = 1.5f;
+        var how = Dice.Of(p.Now.Id, (int)_clock);
+        Begin(p, Motions.Arrivals[(int)(how * 0.999f * Motions.Arrivals.Length)], p.Body.Rig == Rig.Machine && how > 0.8f ? 3 : p.Body.Rig == Rig.Beast && how > 0.8f ? 5 : Feats.Enter + (int)(how * 1.249f * Feats.Entrances) % Feats.Entrances);
         Drop(p.At.X, p.At.Y, p.Now.Ring, 1.1f);
         Hoop1(p.At, p.Now.Ring, p.Now.Ring + 0.22f * _span, 0.8f, _c.Boss, 0.8f);
     }
@@ -263,7 +290,7 @@ public sealed partial class View
             n = n * 31 + c;
         n &= 0xFFFF;
         // who fights with a blade does not wave their arms: gathers it, points, plants the blade
-        return p.Body is { Rig: Rig.Human } body && !Motions.Magic(body.Arm) && !b.Has(Radar.Is.Foe) ? 2 + n % 4 : n % 6;
+        return p.Body is { Rig: Rig.Human } body && !Motions.Magic(body.Arm) && !b.Has(Radar.Is.Foe) ? Motions.Calm(n) : n % Motions.Cast.Length;
     }
 
     // new word of what they did
@@ -273,7 +300,9 @@ public sealed partial class View
         var now = _clock - d.Ago;
         if (d.HurtAgo < 0.6f && _clock - d.HurtAgo > p.HurtAt + 0.25)
         {
-            (p.HurtAt, p.Pain) = (_clock - d.HurtAgo, Math.Clamp(2.2f * d.Hurt, 0.25f, 1));
+            (p.HurtAt, p.Pain, p.Flinch) = (_clock - d.HurtAgo, Math.Clamp(2.2f * d.Hurt, 0.25f, 1), (int)(3.99f * Dice.Of(p.Now.Id, (int)(9 * _clock))));
+            if (p.Now.Has(Radar.Is.Boss) && p.Body != null && _clock > p.ShedAt + 1.4)
+                Sheds(p, p.Body.Shed);
             if (!p.Now.Has(Radar.Is.Foe) && !p.Now.Has(Radar.Is.Alliance) && d.Hurt > 0.04f)
             {
                 Burst(p.At, 0.5f * p.Big, 3 + (int)(9 * p.Pain), _hot, 0.10f, 0.09f, 0.45f, 0.35f, 0.01f);
@@ -288,29 +317,62 @@ public sealed partial class View
         Fire(p, d);
         var foe = p.Now.Has(Radar.Is.Foe);
         var move = Motions.Of(p.Body.Arm, d.Kind, d.Action, foe, !foe && Role(p.Now.Job) == 0);
-        var way = p.Body.Rig == Rig.Beast ? d.Kind == 7 ? (int)(d.Action % 3) : (int)((d.Action * 2654435761u >> 8) % Moves.BeastWays) : (int)((d.Action * 2654435761u >> 8) % (2 * Moves.MachineWays));
+        var way = Feats.Strike(p.Body.Rig, d.Kind, d.Action);
         // something small in between waits until the blow has landed
-        if (p.Into > 0 && p.Do is { } on && p.Into < on.Land + 0.08f && d.Kind == 3)
+        if (p.Into > 0 && p.Do != null && p.Into < Lands(p) + 0.08f && d.Kind == 3)
             (p.Next, p.NextWay) = (move, way);
         else
             Begin(p, move, way);
     }
 
     private static void Begin(Player p, Motions.Move move, int way)
-        => (p.Do, p.Way, p.Into, p.Next, p.Long) = (move, way, 0.04f, null, p.Body is { Rig: Rig.Human } ? move.Seconds : Takes(way));
-    public static float Takes(int way) => way is >= 10 ? 1.7f : way is 4 or 5 or 7 or 9 ? 1.0f : 0.75f; // seconds, for beasts and machines
+        => (p.Do, p.Way, p.Into, p.Next, p.Long) = (move, way, 0.04f, null, p.Body is { Rig: Rig.Human } ? move.Seconds : Feats.Takes(p.Body?.Rig ?? Rig.Beast, way));
+    private static float Lands(Player p) => p.Body is { Rig: Rig.Human } || p.Body == null ? p.Do?.Land ?? 0.5f : Feats.Lands(p.Body.Rig, p.Way);
+
+    // the blow of a boss comes down: what it leaves on the floor for a moment
+    private void Landed(Player p)
+    {
+        var mark = p.Body is not { } body ? Feats.Mark.None : body.Rig != Rig.Human ? Feats.Leaves(body.Rig, p.Way)
+            : p.Do == Motions.Smash || p.Do == Motions.Stomp || p.Do == Motions.Split || p.Do == Motions.Judge || p.Do == Motions.Drop || p.Do == Motions.Descend ? Feats.Mark.Cracks : p.Do == Motions.Barge || p.Do == Motions.Hammer ? Feats.Mark.Dust : Feats.Mark.None;
+        if (mark == Feats.Mark.None)
+            return;
+        var (sin, cos) = MathF.SinCos(p.Turn);
+        var at = p.At + (mark == Feats.Mark.Ring || p.Way >= Feats.Enter ? 0 : 0.75f) * p.Now.Ring * new Vector2(sin, cos);
+        if (mark == Feats.Mark.Dust)
+            Burst(at, 0, 9, _puff, 0.05f, 0.16f, 0.6f, 0.05f, 0.03f);
+        else
+            _scars[_scarAt++ % _scars.Length] = new() { At = at, Turn = p.Turn, Size = Math.Clamp(p.Now.Ring, 0.06f * _span, 0.14f * _span), Kind = mark, Born = _clock, Seed = (int)(97 * _clock) };
+    }
+
+    // what comes off a boss when it is hit: a few specks, not more
+    private void Sheds(Player p, Shed what)
+    {
+        p.ShedAt = _clock;
+        var high = 0.7f * p.Big;
+        switch (what)
+        {
+            case Shed.Embers: Burst(p.At, high, 3, _c.Lost, 0.16f, 0.03f, 0.9f, 0, 0.02f); break;
+            case Shed.Feathers: Burst(p.At, high, 3, _puff, 0.03f, 0.06f, 1.3f, 0.03f, 0.03f); break;
+            case Shed.Bolts: Burst(p.At, high, 3, _fighter, 0.12f, 0.10f, 0.6f, 0.35f, 0.01f); break;
+            case Shed.Drops: Burst(p.At, high, 3, _c.Boss, 0.08f, 0.07f, 0.6f, 0.30f, 0.01f); break;
+            default: Burst(p.At, high, 3, _puff, 0.02f, 0.04f, 0.8f, 0.10f, 0.03f); break;
+        }
+    }
 
     private void Perform(Player p, bool dead)
     {
         if (p.Into > 0)
         {
+            var was = p.Into;
             p.Into += _dt / p.Long;
-            if (p.Next is { } next && p.Do is { } on && p.Into > on.Land + 0.16f)
+            if (p.Now.Has(Radar.Is.Boss) && Lands(p) is var land && was < land && p.Into >= land)
+                Landed(p);
+            if (p.Next is { } next && p.Do != null && p.Into > Lands(p) + 0.16f)
                 Begin(p, next, p.NextWay);
             else if (p.Into >= 1)
                 (p.Into, p.Do) = (0, null);
             // who starts to run, stops looking at their weapon
-            if (p.Speed > 1.5f && p.Do is { } idle && (idle.Id >= Motions.Idle[0].Id || p.Way >= 10) && p.Into is > 0.15f and < 0.8f)
+            if (p.Speed > 1.5f && p.Do is { } idle && (p.Body?.Rig == Rig.Human ? idle.Id >= Motions.Idle[0].Id : Feats.Rests(p.Way)) && p.Into is > 0.15f and < 0.8f)
                 p.Into = 0.8f;
         }
         var b = p.Now;
@@ -334,7 +396,7 @@ public sealed partial class View
                 return;
             p.Wait = 1.4f + 0.5f * Dice.Of((int)(p.Time * 10), b.Id);
             var any = (uint)(p.Time * 10);
-            Begin(p, Motions.Of(p.Body.Arm, 1, any, foe, false), (int)(any % (foe ? Moves.BeastWays : 1)));
+            Begin(p, Motions.Of(p.Body.Arm, 1, any, foe, false), Feats.Strike(p.Body.Rig, 1, any));
             return;
         }
         if (p.Body.Rig == Rig.Critter)
@@ -344,7 +406,7 @@ public sealed partial class View
             return;
         var pick = Dice.Of((int)(p.Time * 7), b.Id);
         var rest = foe ? Motions.Proud : Motions.Idle;
-        Begin(p, rest[(int)(pick * 0.999f * rest.Length)], human ? 0 : 10 + (int)(Moves.Rests * 0.999f * pick));
+        Begin(p, rest[(int)(pick * 0.999f * rest.Length)], human ? 0 : Feats.Idle(p.Body.Rig, pick));
         p.Calm = _clock;
     }
 
@@ -383,9 +445,9 @@ public sealed partial class View
         }
         foreach (var (_, w) in _order)
         {
-            var h = Height(w.Now, yalm) * (w.Shape == Shape.Small ? 0.6f : w.Shape != Shape.None && !Shapes.OwnBody(w.Shape) ? 1.15f : 1);
+            var h = Height(w.Now, yalm) * (w.Shape == Shape.Small ? 0.6f : w.Shape != Shape.None && !Shapes.OwnBody(w.Shape) ? 1.15f : 1) * w.Body!.Fit;
             w.Big = w.Big <= 0 ? h : w.Big + (h - w.Big) * MathF.Min(1, _dt * 4);
-            w.High = w.Big * yalm * (w.Body!.Tall / 1.8f);
+            w.High = w.Big * yalm * (w.Body.Tall / 1.8f);
         }
         _order.Sort((a, b) => b.Deep.CompareTo(a.Deep));
         Spread(pose);
@@ -394,14 +456,60 @@ public sealed partial class View
             Feet(ref p, pose, w);
         Threads(ref p, pose);
         Lap("feet");
+        var foes = true;
         foreach (var (_, w) in _order)
+        {
+            if (foes && !w.Now.Has(Radar.Is.Foe))
+            {
+                foes = false;
+                Through(ref p, pose);
+            }
             if (!w.Now.Has(Radar.Is.Me))
                 Actor(ref p, pose, w);
+        }
+        if (foes)
+            Through(ref p, pose);
         if (sight.Tags && _order.Count <= 14)
             Names(ref p);
         foreach (var (_, w) in _order)
             if (w.Now.Has(Radar.Is.Me)) // last: you are never hidden behind anybody
                 Actor(ref p, pose, w);
+    }
+
+    // a boss may be big: the edge of a danger zone behind it shows through, thin, so that nobody has to guess where it ends
+    [MethodImpl(Warm.Hot)]
+    private void Through(ref Paint p, in Pose pose)
+    {
+        if (sight.Radar is not { Edges.Count: > 0 } r)
+            return;
+        Span<Vector4> box = stackalloc Vector4[8];
+        var n = 0;
+        foreach (var (_, w) in _order)
+            if (w.Now.Has(Radar.Is.Foe) && n < box.Length)
+            {
+                var foot = pose.On(On(w.At.X, w.At.Y, 0)) + w.Off;
+                box[n++] = new(foot.X - 0.62f * w.High, foot.Y - 1.15f * w.High, foot.X + 0.62f * w.High, foot.Y + 0.15f * w.High);
+            }
+        if (n == 0)
+            return;
+        foreach (var e in r.Edges)
+        {
+            ref readonly var z = ref r.Zones[e.Of];
+            if (z.Kind is Radar.Kind.Border or Radar.Kind.Floor)
+                continue;
+            var (a, b) = (pose.On(On(e.Ax, e.Az, 0)), pose.On(On(e.Bx, e.Bz, 0)));
+            var mid = (a + b) / 2;
+            for (var i = 0; i < n; ++i)
+                if (mid.X > box[i].X && mid.X < box[i].Z && mid.Y > box[i].Y && mid.Y < box[i].W)
+                {
+                    var (ramp, strong) = ToneOf(z);
+                    var d = b - a;
+                    var side = new Vector2(-d.Y, d.X) * (0.65f * _k / MathF.Max(0.5f, d.Length()));
+                    var c = Paint.Col(Vector3.Lerp(ramp.Mid, ramp.Light, 0.6f), MathF.Min(1, 0.72f * strong) * In);
+                    p.Quad(a - side, b - side, b + side, a + side, c, c, c, c);
+                    break;
+                }
+        }
     }
 
     // people who stand in one spot (a stack) would be one heap: everybody steps aside on the picture until they can be told apart. Rings
@@ -575,9 +683,9 @@ public sealed partial class View
             var ease = 1 - MathF.Exp(-(float)Math.Min(1, _clock - w.Drawn) * 26);
             w.Drawn = _clock;
             var (v0, i0) = (p.DL.VtxBuffer.Size, p.DL.IdxBuffer.Size);
-            Figure.Draw(ref p, own, body, new() { Time = w.Time, Run = w.Run, Stride = w.Stride, Veer = w.Veer, Cast = w.Cast, Style = w.Style, Charge = w.Charge, Do = w.Do, At = w.Into, Way = w.Way, Dash = w.Dash, Brace = w.Brace, Tired = w.Tired, Hurt = w.Hurt, Rise = w.Rise, Down = w.Down, Fall = w.Fall, Last = w.Last, Ease = ease },
+            Figure.Draw(ref p, own, body, new() { Time = w.Time, Run = w.Run, Stride = w.Stride, Veer = w.Veer, Cast = w.Cast, Style = w.Style, Charge = w.Charge, Do = w.Do, At = w.Into, Way = w.Way, Dash = w.Dash, Brace = w.Brace, Tired = w.Tired, Hurt = w.Hurt, Rise = w.Rise, Down = w.Down, Fall = w.Fall, Flinch = w.Flinch, Last = w.Last, Ease = ease },
                
-                new() { Tone = ToneOf(b), Glow = foe ? _c.Lost : me ? _c.Edge : _fighter, Key = foe || ally ? 0 : me ? 1 : 0.85f, Bright = In * (ally ? 0.75f : 1) * (w.Down > 0.5f ? 0.8f : 1), Grains = ally ? 0.4f : Math.Clamp(px / 230, 0.20f, 1), Rim = (me ? 1.35f : foe ? 1.25f : ally ? 0.7f : 1.0f) * Math.Clamp(px / (60 * _k), 0.55f, 1) * _k, Simple = ally, Glitch = MathF.Max(Torn(b.Id, _clock - w.Came), w.Hurt > 0.45f && !foe ? 0.5f * w.Hurt : 0) });
+                new() { Tone = ToneOf(b), Glow = foe ? _c.Lost : me ? _c.Edge : _fighter, Key = foe || ally ? 0 : me ? 1 : 0.85f, Bright = In * (ally ? 0.75f : 1) * (w.Down > 0.5f ? 0.8f : 1), Grains = ally ? 0.4f : Math.Clamp(px / 230, 0.20f, 1), Rim = (me ? 1.35f : foe ? 1.25f : ally ? 0.7f : 1.0f) * Math.Clamp(px / (60 * _k), 0.55f, 1) * _k, Simple = ally, Hush = me ? 0.5f * _hush : _hush, Glitch = MathF.Max(Torn(b.Id, _clock - w.Came), w.Hurt > 0.45f && !foe ? 0.5f * w.Hurt : 0) });
             Lap("drawn");
             w.Still.Keep(p.DL, v0, i0, feet);
             Lap("kept");

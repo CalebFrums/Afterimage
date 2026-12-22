@@ -6,12 +6,13 @@ A Dalamud plugin for FINAL FANTASY XIV that remembers every boss pull and uses i
 
 ![The radar during a fight: danger zones in red, the way out in green](images/radar.gif)
 
-> Early release (0.1). It has seen a lot of dungeons, trials and normal raids, and very little savage or ultimate. If something looks wrong, please open an issue with the boss and what happened.
+> Early release (0.2). It has seen a lot of dungeons, trials and normal raids, and very little savage or ultimate. If something looks wrong, please open an issue with the boss and what happened.
 
 ## What it does
 
 - **Remembers.** Every boss pull leaves a small recording on your own PC (a few KB). On the next pull it knows what comes next, how hard it hits and where people got hurt, and shows it before the cast bar does.
 - **A radar of its own.** It opens when a boss fight starts and closes when it is over. Zones that hit now are red, later ones orange, the way out is green. Stacks and towers say how many people are in and how many they need. One line in large letters says what to do right now. Clicks go through it.
+- **Shows the fight as figures.** Every boss gets one of 124 models, a different one each pull, and players get one of 455 looks for their job. They cast, strike, run and fall as it happens in the fight. Their effects stay underneath the danger zones, and the floor goes quiet while there is something to dodge.
 - **Marks what VBM misses.** When earlier pulls have proven that an attack hits an area VBM does not show, it marks that area. Until it is proven, it only writes it down. On a first encounter it goes by two signs in the game's own data: attacks that get weaker with distance, and attacks you can hide from.
 - **Helps on bosses VBM does not know yet.** It reads cast bars, head markers and what your earlier pulls showed, and gives you a simple radar and warnings.
 - **Stops you from rooting yourself in a danger zone.** It holds limit breaks and Ten Chi Jin that a rotation queued while a zone is about to go off on you. Limit breaks you press yourself are left alone.
@@ -19,6 +20,8 @@ A Dalamud plugin for FINAL FANTASY XIV that remembers every boss pull and uses i
 ![The window in a fight: red pillars where people got hurt on earlier pulls, and a list of what lands next](images/memory.gif)
 
 *The red pillars are where people got hurt by the next attack on earlier pulls, green is where nobody was. Below: what lands next, how much of your HP it costs, and how sure it is.*
+
+![Twelve of the 124 boss models, striking and casting](images/bosses.gif)
 
 The window also keeps your last pulls, the fights that need work, and how each job is doing:
 

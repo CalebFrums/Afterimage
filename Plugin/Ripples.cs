@@ -177,7 +177,7 @@ public sealed partial class View
         // crests: only where the water is up
         const int most = 700;
         using var pen = new Pen(p, 4 * most, 6 * most);
-        var (none, strong) = (Paint.Col(Vector3.Lerp(_c.Edge.Mid, _c.Edge.Light, 0.25f), 0) & 0xFFFFFF, (hud ? 0.46f : 0.52f) * In);
+        var (none, strong) = (Paint.Col(Vector3.Lerp(_c.Edge.Mid, _c.Edge.Light, 0.25f), 0) & 0xFFFFFF, (hud ? 0.46f : 0.52f) * (1 - 0.45f * _hush) * In);
         uint Crest(int k) => _land[k] ? none | (uint)(255 * Math.Clamp((_sea[k] - 0.035f) * 1.9f, 0, 1) * strong) << 24 : none;
         for (var j = 0; j < Sea - 1; ++j)
             for (var i = 0; i < Sea - 1; ++i)
@@ -211,7 +211,7 @@ public sealed partial class View
         var many = call != null ? _runs.Length : hud ? 7 : 9;
         var (cool, hot) = (_c.Edge, _c.Boss);
         var tone = Vector3.Lerp(cool.Light, Vector3.Lerp(hot.Mid, hot.Light, 0.5f), charge);
-        var full = Col(tone, (hud ? 0.62f : 0.70f) * In);
+        var full = Col(tone, (hud ? 0.62f : 0.70f) * (1 - 0.60f * _hush) * In);
         using var pen = new Pen(p, 4 * 3 * _runs.Length, 6 * 3 * _runs.Length);
         for (var i = 0; i < many; ++i)
         {
@@ -293,6 +293,83 @@ public sealed partial class View
             _hoops[_hoopAt++ % _hoops.Length] = new() { At = at, Born = _clock, Life = life, From = from, To = to, Strong = strong, Tone = tone };
     }
 
+    // Danger on the floor, or a place somebody has to be: everything that is only there to look good steps back at once, and comes again
+    // slowly. 0 = nothing to see but the fight, 1 = there is something to read
+    private float _hush;
+    private Radar? _hushOf;
+    private bool _hushOn;
+    private void Hush(Radar? r)
+    {
+        if (!ReferenceEquals(r, _hushOf))
+        {
+            (_hushOf, _hushOn) = (r, r is { } x && (x.Heat.Length > 0 || x.Goals.Count > 0 || x.To != null));
+            if (r != null && !_hushOn)
+                foreach (ref readonly var z in r.Zones.AsSpan())
+                    if (z.Kind is Radar.Kind.Aoe or Radar.Kind.Danger or Radar.Kind.Trap or Radar.Kind.Safe or Radar.Kind.SafeInside or Radar.Kind.Go)
+                    {
+                        _hushOn = true;
+                        break;
+                    }
+        }
+        _hush += ((_hushOn ? 1 : 0) - _hush) * MathF.Min(1, _dt * (_hushOn ? 12 : 2));
+    }
+
+    // what the blow of a boss leaves on the floor for less than a second: strokes in the grey of dust, never a shape that could be a zone
+    private struct Scar { public Vector2 At; public float Turn, Size; public Feats.Mark Kind; public double Born; public int Seed; }
+    private readonly Scar[] _scars = new Scar[6];
+    private int _scarAt;
+
+    [MethodImpl(Warm.Hot)]
+    private void Scars(ref Paint p)
+    {
+        const float life = 0.85f;
+        const int most = 6 * 14;
+        using var pen = new Pen(p, 4 * most, 6 * most);
+        foreach (ref readonly var s in _scars.AsSpan())
+        {
+            var f = (float)(_clock - s.Born) / life;
+            if (s.Kind == Feats.Mark.None || f >= 1)
+                continue;
+            var turn = s.Turn;
+            var at = s.At;
+            var (sin, cos) = MathF.SinCos(turn);
+            Vector2 S(float side, float ahead) => _last3D.On(On(at.X + sin * ahead + cos * side, at.Y + cos * ahead - sin * side, 0.003f * _span));
+            var c = Paint.Col(Vector3.Lerp(_puff.Light, _puff.Mid, MathF.Min(1, 3 * f)), 0.62f * (1 - f) * (1 - f) * (1 - 0.60f * _hush) * In);
+            var none = c & 0xFFFFFF;
+            var (r, open) = (s.Size, Ease(MathF.Min(1, 5 * f)));
+            switch (s.Kind)
+            {
+                case Feats.Mark.Claws:
+                    for (var i = -1; i <= 1; ++i)
+                    {
+                        var (a, b, d) = (S(-0.75f * r + 0.10f * r * i, (0.35f + 0.38f * i) * r), S(-0.05f * r, (0.12f + 0.40f * i) * r), S(0.80f * r, (-0.18f + 0.36f * i) * r));
+                        pen.Line(a, Vector2.Lerp(a, b, open), 1.4f * _k, none, c);
+                        if (open > 0.5f)
+                            pen.Line(b, Vector2.Lerp(b, d, 2 * open - 1), 2.0f * _k, c, none);
+                    }
+                    break;
+                case Feats.Mark.Cracks:
+                    for (var i = 0; i < 6; ++i)
+                    {
+                        var (a, b) = (MathF.Tau * (i + 0.7f * Dice.Of(s.Seed, i)) / 6, 0.9f * (Dice.Of(s.Seed, i + 9) - 0.5f));
+                        var (r1, r2) = ((0.38f + 0.25f * Dice.Of(s.Seed, i + 20)) * r * open, (0.8f + 0.5f * Dice.Of(s.Seed, i + 30)) * r * open);
+                        var (q0, q1, q2) = (S(0.08f * r * MathF.Sin(a), 0.08f * r * MathF.Cos(a)), S(r1 * MathF.Sin(a), r1 * MathF.Cos(a)), S(r2 * MathF.Sin(a + b), r2 * MathF.Cos(a + b)));
+                        pen.Line(q0, q1, 2.0f * _k, c, c);
+                        pen.Line(q1, q2, 1.3f * _k, c, none);
+                    }
+                    break;
+                default: // light that shoots out on all sides
+                    for (var i = 0; i < 12; ++i)
+                    {
+                        var (si, co) = MathF.SinCos(MathF.Tau * i / 12);
+                        var (r1, r2) = ((0.6f + 0.9f * open) * r, (0.8f + 1.0f * open + 0.12f * (i % 2)) * r);
+                        pen.Line(S(r1 * si, r1 * co), S(r2 * si, r2 * co), 1.5f * _k, none, c);
+                    }
+                    break;
+            }
+        }
+    }
+
     // everything that lies on the floor and is not danger
     [MethodImpl(Warm.Hot)]
     private void Under(ref Paint p, in Pose pose)
@@ -319,13 +396,14 @@ public sealed partial class View
                 p.Quad(S(s, c, r), S(s1, c1, r), S(s1, c1, r + len), S(s, c, r + len), col, col, col & 0xFFFFFF, col & 0xFFFFFF);
             }
         }
+        Scars(ref p);
         foreach (ref readonly var h in _hoops.AsSpan())
         {
             var f = (float)(_clock - h.Born) / MathF.Max(0.01f, h.Life);
             if (h.Tone == null || f >= 1)
                 continue;
             var r = h.From + (h.To - h.From) * Ease(f);
-            Circle(ref p, pose, On(h.At.X, h.At.Y, 0.004f * _span), r, 40, Col(Vector3.Lerp(h.Tone.Light, h.Tone.Mid, f), h.Strong * (1 - f) * (1 - f) * In), (2.6f - 1.6f * f) * _k);
+            Circle(ref p, pose, On(h.At.X, h.At.Y, 0.004f * _span), r, 40, Col(Vector3.Lerp(h.Tone.Light, h.Tone.Mid, f), h.Strong * (1 - 0.60f * _hush) * (1 - f) * (1 - f) * In), (2.6f - 1.6f * f) * _k);
         }
         using (var pen = new Pen(p, 4 * 2 * _shots.Length, 6 * 2 * _shots.Length))
             foreach (var s in _shots)
@@ -349,7 +427,7 @@ public sealed partial class View
             at.Y = MathF.Max(0, at.Y - s.Fall * age * age);
             var q = pose.On(On(at.X, at.Z, at.Y));
             var f = 1 - age / s.Life;
-            var c = s.Tone.At((0.30f + 0.60f * f) * MathF.Min(1, 3 * f) * In);
+            var c = s.Tone.At((0.30f + 0.60f * f) * MathF.Min(1, 3 * f) * (1 - 0.55f * _hush) * In);
             var size = s.Size * _k * (_small ? 1.25f : 1.6f);
             o.Add(q.X, q.Y, size, size * (1 + 1.4f * MathF.Abs(s.Go.Y) / (0.2f * _span)), c, c);
         }

@@ -146,6 +146,7 @@ public sealed partial class View
         p.DL.PushClipRect(_pos, new(_pos.X + _size.X, at.Y + size.Y), true); // the list below stays clean
         Lap("fit");
         Heat();
+        Hush(sight.Radar);
         Lap("heat");
         var c = _c;
         var painted = Have(_ground, (g, c), Scenes.FloorSize, Scenes.FloorSize, () => Scenes.Floor(c, g));

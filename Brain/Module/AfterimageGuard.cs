@@ -20,7 +20,7 @@ public sealed class AfterimageGuard(RotationModuleManager manager, Actor player)
     public enum StandinMode { Automatic, Off }
     public enum SignsMode { Automatic, Off }
 
-    public const string BuildTag = "0.1.0";
+    public const string BuildTag = "0.2.0";
     private static bool _loadLogged;
 
     // testers listen here; in game every event also goes to the Dalamud log

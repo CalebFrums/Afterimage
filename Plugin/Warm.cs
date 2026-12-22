@@ -11,7 +11,7 @@ public static class Warm
     public const MethodImplOptions Hot = MethodImplOptions.AggressiveOptimization;
     public static int Done { get; private set; }
     public static double Ms { get; private set; }
-    private static readonly Action[] _use = [() => Wardrobe.Mate(1, 1, 34, 40), () => Wardrobe.Foe(1, 80), () => Wardrobe.Foe(9, 80), () => Motions.Of(Arm.Bow, 1, 1, false, false), () => _ = Theme.All.Length, () => Radar.Read([])];
+    private static readonly Action[] _use = [() => Wardrobe.Mate(1, 1, 34, 40), .. Enumerable.Range(0, 8).Select(i => (Action)(() => Wardrobe.Foe(1, 80, 15 * i))), () => Wardrobe.Add(3, 80), () => Motions.Of(Arm.Bow, 1, 1, false, false), () => _ = Theme.All.Length, () => Radar.Read([])];
 
     public static void Up(Assembly of, Func<Type, bool>? which = null)
         => new Thread(() => Now(of, which)) { IsBackground = true, Priority = ThreadPriority.Lowest, Name = "Afterimage warm-up" }.Start();

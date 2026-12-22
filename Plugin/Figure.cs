@@ -18,6 +18,7 @@ public static unsafe partial class Figure
         public bool Simple;         // not of your party: no inner lines
         public float Key;           // a dark line around the outline, so that one body stands clear of the next
         public bool Bare;           // empty hands: whatever weapon it has is not drawn
+        public float Hush;          // 0 = as bright as it likes, up to 1 = there is danger on the floor: the light of a move steps back
         public float Glitch;        // 0 = whole, else how badly the picture is torn right now
     }
 

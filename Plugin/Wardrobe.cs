@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Afterimage;
 
-// What there is to put on: 5 bodies, 5 outfits, 9 heads, the weapon of the job; and the bosses, each another creature
+// What there is to put on: 5 bodies, 7 outfits, 13 heads, the weapon of the job. The bosses are in Bosses.cs
 public static partial class Wardrobe
 {
     private static Vector3 V(float x, float y, float z = 0) => new(x, y, z);
@@ -17,17 +17,17 @@ public static partial class Wardrobe
 
     // one of the players: body, clothes and head by the number of the look, and the weapon of the job. Give everybody in a raid
     // another number and no two of them look the same, even with the same job
-    public const int Looks = 5 * 5 * 9;
+    public const int Looks = 5 * 7 * 13;
     public static Puppet Mate(uint seed, int look, int job, int grains)
     {
         look = ((look % Looks) + Looks) % Looks;
         var r = new Smith(seed);
         r.P.Arm = ArmOf(job, seed);
-        var (body, outfit) = (look % 5, look / 5 % 5);
+        var (body, outfit) = (look % 5, look / 5 % 7);
         var (tall, thick) = body switch { 0 => (1f, 1f), 1 => (1.09f, 0.90f), 2 => (1.07f, 1.32f), 3 => (0.95f, 0.84f), _ => (1.04f, 0.95f) };
         r.Made.Add(body switch { 0 => "plain body", 1 => "tall body", 2 => "heavy body", 3 => "slender body", _ => "blade legs" });
         Person(r, tall, thick, outfit, body == 4);
-        Heads(r, 0.55f + 0.45f * tall, look / 25);
+        Heads(r, 0.55f + 0.45f * tall, look / 35);
         Weapon(r, r.P.Arm, 1);
         r.P.Mood = r.Dice.Next();
         return r.Done(grains, seed);
@@ -116,6 +116,21 @@ public static partial class Wardrobe
                 r.Cloths.Add(new(Puppet.Chest, 0.345f * h, 0.155f * t, -0.52f * h, 0.33f * h, 0.42f, 0.86f, 7, 0.16f));
                 r.F(Puppet.Chest, Tone.Neon, 0.9f, 0, V(0.150f * t, 0.29f * h, -0.075f * t), V(0.125f * t, 0.31f * h, -0.085f * t), V(-0.105f * t, 0.03f * h, -0.086f * t), V(-0.090f * t, 0.00f, -0.075f * t));
                 r.Tube(Puppet.Pelvis, Smith.Box, [(V(0, 0.020f * h, 0), 0.122f * t, 0.094f * t), (V(0, 0.058f * h, 0), 0.118f * t, 0.090f * t)], Tone.Chrome, 1);
+                break;
+            case 5:
+                r.Made.Add("wide robe");
+                r.Cloths.Add(new(Puppet.Pelvis, 0.08f, 0.115f * t, -0.84f * h, 0.36f * h, 0, 1, 11, 0.05f, 0.25f));
+                foreach (var fore in new[] { Puppet.ForeL, Puppet.ForeR })
+                    r.Cloths.Add(new((byte)fore, -0.02f, 0.050f * t, -p.Fore - 0.10f, 0.135f * h, 0, 1, 6, 0.10f, 0.55f));
+                r.Tube(Puppet.Pelvis, Smith.Box, [(V(0, 0.010f * h, 0), 0.126f * t, 0.098f * t), (V(0, 0.070f * h, 0), 0.116f * t, 0.090f * t)], Tone.Chrome, 1.1f, 0, 2);
+                r.F(Puppet.Pelvis, Tone.Neon, 0.9f, 0, V(-0.035f, 0.02f, -0.125f * t), V(0.035f, 0.02f, -0.125f * t), V(0.050f, -0.62f * h, -0.330f * h), V(-0.050f, -0.62f * h, -0.330f * h));
+                r.Fins(Puppet.Chest, Puppet.Chest, Tone.Plate, 1.4f, 2, V(0.03f, 0.36f * h, -0.09f * t), V(0.235f * t, 0.34f * h, -0.02f), V(0.215f * t, 0.27f * h, 0.07f), V(0.05f, 0.30f * h, 0.12f * t));
+                break;
+            case 6:
+                r.Made.Add("poncho");
+                r.Cloths.Add(new(Puppet.Chest, 0.37f * h, 0.085f * t, -0.10f * h, 0.36f * h, 0, 1, 10, 0.14f, 0.45f));
+                r.Tube(Puppet.Chest, Smith.Eight, [(V(0, 0.335f * h, 0.004f), 0.125f * t, 0.105f * t), (V(0, 0.415f * h, 0.012f), 0.100f * t, 0.090f * t)], Tone.Plate, 1.4f, 0, 2);
+                r.B(Puppet.Pelvis, V(-0.14f * t, 0.05f, 0.05f), V(-0.17f * t, -0.12f, 0.08f), 0.035f, 0.030f, Tone.Chrome);
                 break;
             default:
                 r.Made.Add("street jacket");
@@ -215,6 +230,46 @@ public static partial class Wardrobe
                 r.Fins(H, H, Tone.Neon, 2, 0, V(0.014f, -0.004f, -0.102f) * s, V(0.058f, 0.026f, -0.070f) * s, V(0.048f, 0.000f, -0.080f) * s);
                 for (var i = -2; i <= 2; ++i)
                     r.F(H, Tone.Neon, 1.2f, 0, V(0.012f * i - 0.004f, -0.052f, -0.098f + 0.004f * i * i) * s, V(0.012f * i + 0.004f, -0.052f, -0.098f + 0.004f * i * i) * s, V(0.011f * i, -0.078f, -0.090f + 0.004f * i * i) * s);
+                break;
+            case 9:
+                r.Made.Add("long tail of hair");
+                Skull(r, s, Tone.Chrome, 0.9f);
+                Visor(-0.012f, 0.020f, 0.22f, 0.006f);
+                r.B(H, V(0, 0.100f, 0.055f) * s, V(0, 0.150f, 0.100f) * s, 0.034f * s, 0.030f * s, Tone.Neon, 1.3f);
+                for (var i = -1; i <= 1; ++i)
+                {
+                    r.Tube(H, Smith.Blade, [(V(0.010f * i, 0.150f, 0.095f) * s, 0.024f * s, 0.030f * s), (V(0.045f * i, 0.060f, 0.215f) * s, 0.030f * s, 0.036f * s), (V(0.060f * i, -0.200f - 0.05f * (1 - Math.Abs(i)), 0.235f) * s, 0.022f * s, 0.026f * s), (V(0.050f * i, -0.420f - 0.08f * (1 - Math.Abs(i)), 0.190f) * s, 0.002f, 0.002f)], i == 0 ? Tone.Neon : Tone.Plate, 1.3f, i == 0 ? 0 : 2);
+                }
+                break;
+            case 10:
+                r.Made.Add("crested helmet");
+                Skull(r, 1.08f * s, Tone.Plate, 1.2f, 1);
+                r.F(H, Tone.Suit, 0.2f, 0, V(-0.060f, 0.022f, -0.080f) * s, V(0, 0.010f, -0.104f) * s, V(0.060f, 0.022f, -0.080f) * s, V(0.058f, -0.012f, -0.084f) * s, V(0, -0.026f, -0.108f) * s, V(-0.058f, -0.012f, -0.084f) * s);
+                r.Fins(H, H, Tone.Neon, 2.0f, 0, V(0.010f, 0.004f, -0.110f) * s, V(0.054f, 0.014f, -0.088f) * s, V(0.054f, 0.002f, -0.088f) * s, V(0.010f, -0.010f, -0.110f) * s);
+                r.F(H, Tone.Neon, 1.2f, 0, V(0, 0.105f, -0.085f) * s, V(0, 0.250f, -0.035f) * s, V(0, 0.265f, 0.100f) * s, V(0, 0.150f, 0.215f) * s, V(0, 0.020f, 0.200f) * s, V(0, 0.090f, 0.080f) * s);
+                r.Fins(H, H, Tone.Chrome, 1.4f, 2, V(0.074f, 0.040f, -0.020f) * s, V(0.125f, 0.150f, 0.075f) * s, V(0.090f, 0.000f, 0.060f) * s);
+                break;
+            case 11:
+                r.Made.Add("scarf and goggles");
+                Skull(r, s, Tone.Suit, 1.5f);
+                foreach (var k in new[] { 1, -1 })
+                {
+                    r.Tube(H, Smith.Eight, [(V(0.034f * k, 0.012f, -0.074f) * s, 0.031f * s, 0.031f * s), (V(0.036f * k, 0.012f, -0.104f) * s, 0.026f * s, 0.026f * s)], Tone.Chrome, 1.3f, 0, 2, Quaternion.CreateFromAxisAngle(Vector3.UnitX, -MathF.PI / 2));
+                    r.B(H, V(0.036f * k, 0.012f, -0.104f) * s, V(0.036f * k, 0.012f, -0.110f) * s, 0.018f * s, 0.014f * s, Tone.Neon, 2);
+                }
+                r.Tube(H, Smith.Eight, [(V(0, -0.150f, 0.004f) * s, 0.120f * s, 0.118f * s), (V(0, -0.095f, 0) * s, 0.112f * s, 0.116f * s), (V(0, -0.045f, 0) * s, 0.082f * s, 0.096f * s)], Tone.Plate, 1.5f, 0, 2);
+                r.F(H, Tone.Neon, 0.8f, 0, V(0.05f, -0.09f, 0.09f) * s, V(0.09f, -0.13f, 0.07f) * s, V(0.17f, -0.30f, 0.40f) * s, V(0.10f, -0.24f, 0.46f) * s);
+                r.F(H, Tone.Plate, 1.4f, 2, V(0.01f, -0.10f, 0.10f) * s, V(0.05f, -0.15f, 0.09f) * s, V(0.06f, -0.42f, 0.36f) * s, V(-0.01f, -0.36f, 0.40f) * s);
+                break;
+            case 12:
+                r.Made.Add("two tails of hair");
+                Skull(r, s);
+                Visor(-0.014f, 0.024f, 0.20f);
+                foreach (var k in new[] { 1, -1 })
+                {
+                    r.B(H, V(0.062f * k, 0.080f, 0.020f) * s, V(0.098f * k, 0.105f, 0.030f) * s, 0.026f * s, 0.026f * s, Tone.Neon, 1.5f);
+                    r.Tube(H, Smith.Blade, [(V(0.098f * k, 0.105f, 0.030f) * s, 0.030f * s, 0.032f * s), (V(0.185f * k, 0.020f, 0.060f) * s, 0.034f * s, 0.040f * s), (V(0.215f * k, -0.210f, 0.080f) * s, 0.026f * s, 0.032f * s), (V(0.185f * k, -0.400f, 0.060f) * s, 0.002f, 0.002f)], Tone.Plate, 1.4f, k > 0 ? 2 : 8);
+                }
                 break;
             default:
                 r.Made.Add("ronin hat");
@@ -353,29 +408,7 @@ public static partial class Wardrobe
         return new(cos * v.X + sin * far, v.Y + up, -sin * v.X + cos * far);
     }
 
-    // ---------------------------------------------------------------- bosses: war machines that were people, beasts, or neither
-    public static Puppet Foe(uint seed, int grains)
-    {
-        var r = new Smith(seed ^ 0x5A17);
-        switch (r.Pick(10))
-        {
-            case < 6: Fiend(r); break;
-            case < 8: Beast(r); break;
-            default: Machine(r); break;
-        }
-        r.P.Mood = r.Dice.Next();
-        return r.Done(grains, seed);
-    }
-
-    // small ones that come with a boss
-    public static Puppet Add(uint seed, int grains)
-    {
-        var r = new Smith(seed ^ 0x0ADD);
-        if (r.Maybe(0.5f)) Beast(r); else Machine(r);
-        r.P.Mood = r.Dice.Next();
-        return r.Done(grains, seed);
-    }
-
+    // ---------------------------------------------------------------- the first bosses: war machines that were people, beasts, or neither
     private static void Fiend(Smith r)
     {
         const int H = Puppet.Head;
@@ -500,6 +533,8 @@ public static partial class Wardrobe
 
     private static void Tail(Smith r, float len, float thick, float light)
     {
+        if (r.P.Rig == Rig.Beast)
+            r.P.TailLong = len;
         r.Tube(Puppet.Tail1, Smith.Limb, [(V(0, 0.01f), thick, thick), (V(0, -len), 0.75f * thick, 0.75f * thick)], Tone.Chrome, light, 1 << 3);
         r.Tube(Puppet.Tail2, Smith.Limb, [(V(0, 0), 0.85f * thick, 0.85f * thick), (V(0, -len), 0.55f * thick, 0.55f * thick)], Tone.Plate, light + 0.2f, 1 << 3);
         r.Tube(Puppet.Tail3, Smith.Blade, [(V(0, 0), 0.6f * thick, 0.6f * thick), (V(0, -0.35f * len), 0.5f * thick, 1.1f * thick), (V(0, -1.35f * len), 0.002f, 0.002f)], Tone.Neon, 1.1f);

@@ -16,6 +16,7 @@ public struct Act
     public Motions.Move? Do;    // a move of the library (Motions.cs), for whoever has two arms and two legs
     public float At;            // 0 = none, else how far through it, or through the blow of a beast or a machine
     public int Way;             // which blow, for beasts and machines
+    public int Flinch;          // which way they take a hit
     public float Dash;          // shoots across the floor
     public float Brace;         // ducks behind their arms: something big is coming
     public float Tired;         // down on one knee, hardly any health left
@@ -28,7 +29,7 @@ public struct Act
 }
 
 // Puts the bones of a puppet where they belong for that moment. Angles: about X, plus swings what hangs down to the front.
-public static class Moves
+public static partial class Moves
 {
     private static Quaternion X(float a) => Quaternion.CreateFromAxisAngle(Vector3.UnitX, a);
     private static Quaternion Y(float a) => Quaternion.CreateFromAxisAngle(Vector3.UnitY, a);
@@ -68,6 +69,12 @@ public static class Moves
             case Rig.Beast: Beast(p, a, b); break;
             case Rig.Machine: Machine(p, a, b); break;
             case Rig.Critter: Critter(p, a, b); break;
+            case Rig.Serpent: Serpent(p, a, b); break;
+            case Rig.Crawler: Crawler(p, a, b); break;
+            case Rig.Flyer: Flyer(p, a, b); break;
+            case Rig.Idol: Idol(p, a, b); break;
+            case Rig.Kraken: Kraken(p, a, b); break;
+            case Rig.Strider: Strider(p, a, b); break;
             default: Human(p, a, b); break;
         }
     }
@@ -107,10 +114,12 @@ public static class Moves
         (j[Motions.Lu], j[Motions.Lo], j[Motions.Lb], j[Motions.La]) = (h.UpL + pump * s + 0.03f * breath, h.OutL, h.BendL + 0.25f * run, h.AimL);
         (j[Motions.ThL], j[Motions.KnL]) = (Mix(0.24f, 0.92f * s, run), Mix(-0.42f, Knee(c), run));
         (j[Motions.ThR], j[Motions.KnR]) = (Mix(-0.16f, -0.92f * s, run), Mix(-0.26f, Knee(-c), run));
-        (j[Motions.Air], j[Motions.Fwd], j[Motions.Spin]) = (0, 0, 0);
+        (j[Motions.Air], j[Motions.Fwd], j[Motions.Spin], j[Motions.Flip]) = (0, 0, 0, 0);
 
-        Motions.Hold(Motions.Kneel, j, a.Tired * (1 - run) * (1 - down), 1);
-        Motions.Hold(Motions.Brace, j, a.Brace * (1 - down), 1 - run);
+        if (run > 0 && Motions.Run(p.Arm) is { } own)
+            Motions.Hold(own, j, run);
+        Motions.Hold(Motions.Kneels[(int)(p.Mood * 2.99f)], j, a.Tired * (1 - run) * (1 - down), 1);
+        Motions.Hold(Motions.Braces[(int)(p.Mood * 8.99f) % 3], j, a.Brace * (1 - down), 1 - run);
         if (cast > 0)
         {
             Motions.Hold(Motions.Cast[a.Style % Motions.Cast.Length], j, cast, 1 - run);
@@ -118,7 +127,7 @@ public static class Moves
             j[Motions.Ru] += hold;
             j[Motions.Lu] -= hold;
         }
-        Motions.Hold(Motions.Dash, j, a.Dash * (1 - down));
+        Motions.Hold(Motions.Dashes[(int)(p.Mood * 26.9f) % 3], j, a.Dash * (1 - down));
         if (a.Do is { } move && a.At > 0 && down < 0.5f)
         {
             var w = 1 - down;
@@ -129,7 +138,7 @@ public static class Moves
                 (j[Motions.Lu], j[Motions.Lo], j[Motions.Lb]) = (Mix(j[Motions.Lu], j[Motions.Ru], w), Mix(j[Motions.Lo], -0.34f, w), Mix(j[Motions.Lb], j[Motions.Rb] + 0.18f, w));
             }
         }
-        Motions.Hold(Motions.Recoil, j, a.Hurt * (1 - down), 1 - run);
+        Motions.Hold(Motions.Recoils[a.Flinch % Motions.Recoils.Length], j, a.Hurt * (1 - down), 1 - run);
         if (a.Rise > 0)
         {
             Motions.Hold(Motions.Cast[3], j, MathF.Min(1, 2 * a.Rise) * (1 - 0.5f * down)); // carried up by the light, arms wide
@@ -147,7 +156,7 @@ public static class Moves
         (flat[Motions.HeadX], flat[Motions.HeadY], flat[Motions.Side]) = (0.1f, 0.8f, a.Fall % 3 == 2 ? 0.12f : 0);
         var give = 4 * down * (1 - down);
         for (var i = 0; i < Motions.Count; ++i)
-            if (i != Motions.Spin)
+            if (i < Motions.Spin)
                 j[i] = Mix(j[i], flat[i], down);
         j[Motions.ThL] += 0.75f * give;
         j[Motions.KnL] -= 1.15f * give;
@@ -160,11 +169,17 @@ public static class Moves
     {
         Span<float> j = stackalloc float[Motions.Count];
         Joints(p, a, j);
+        if (p.Below != Below.Legs)
+            j[Motions.Air] = j[Motions.Flip] = 0; // the horse below does not leap along, so nor does the rider
         if (a.Last is { } last)
         {
             if (a.Ease < 1 && !float.IsNaN(last[0]))
+            {
+                last[Motions.Ra] += MathF.Tau * MathF.Round((j[Motions.Ra] - last[Motions.Ra]) / MathF.Tau);
+                last[Motions.La] += MathF.Tau * MathF.Round((j[Motions.La] - last[Motions.La]) / MathF.Tau);
                 for (var i = 0; i < Motions.Spin; ++i)
                     j[i] = last[i] + (j[i] - last[i]) * a.Ease;
+            }
             j.CopyTo(last);
         }
         var t = a.Time + 10 * p.Mood;
@@ -174,16 +189,19 @@ public static class Moves
 
         // the legs say how high the hips are, unless they are off the ground
         var (thL, knL, thR, knR) = (j[Motions.ThL], j[Motions.KnL], j[Motions.ThR], j[Motions.KnR]);
-        var stand = MathF.Max(p.Thigh * MathF.Cos(thL) + p.Shin * MathF.Cos(thL + knL), p.Thigh * MathF.Cos(thR) + p.Shin * MathF.Cos(thR + knR)) + 0.02f;
+        var tilt = 0.4f * lean * (1 - down);        // the hips lean with the back, and the legs with the hips
+        var stand = MathF.Max(p.Thigh * MathF.Cos(tilt + thL) + p.Shin * MathF.Cos(tilt + thL + knL), p.Thigh * MathF.Cos(tilt + thR) + p.Shin * MathF.Cos(tilt + thR + knR)) + 0.02f;
         if (j[Motions.Air] > 0)
             stand = Mix(stand, MathF.Max(stand, 0.96f * (p.Thigh + p.Shin)), MathF.Min(1, j[Motions.Air] / 0.25f));
-        if (p.Hovers)
+        if (p.Below != Below.Legs)
+            stand = p.Hip;
+        else if (p.Hovers)
             stand = p.Hip * (1.10f + 0.05f * MathF.Sin(1.3f * t)) + 0.10f * cast;
         stand += run * 0.05f * MathF.Abs(c) + 0.006f * MathF.Sin(1.7f * t) + MathF.Max(0, j[Motions.Air]);
         var veer = a.Veer * run;
         var lie = (a.Fall % 3) switch { 0 => X(1.50f * down), 1 => X(-1.52f * down), _ => Then(X(1.40f * down), Y(0)) };
         var roll = a.Fall % 3 == 2 ? Z(1.35f * down) : Quaternion.Identity;
-        b[Puppet.Pelvis] = new(new(0.015f * MathF.Sin(0.9f * t + 2) * (1 - run), Mix(stand, a.Fall % 3 == 2 ? 0.17f : 0.13f, down), -j[Motions.Fwd]), Then(Then(Y(0.4f * twist + 0.75f * veer), X(0.4f * lean * (1 - down))), Then(Then(Y(j[Motions.Spin]), roll), lie)));
+        b[Puppet.Pelvis] = new(new(0.015f * MathF.Sin(0.9f * t + 2) * (1 - run), Mix(stand, a.Fall % 3 == 2 ? 0.17f : 0.13f, down), -j[Motions.Fwd]), Then(Then(Y(0.4f * twist + 0.75f * veer), X(0.4f * lean * (1 - down))), Then(Then(Then(X(j[Motions.Flip]), Y(j[Motions.Spin])), roll), lie)));
         b[Puppet.Chest] = b[Puppet.Pelvis].Then(new(0, 0.28f * p.Trunk, 0), Then(Then(Y(0.6f * twist - 0.75f * veer), Z(j[Motions.Side])), X(Mix(0.6f * lean, 0.05f, down))));
         b[Puppet.Head] = b[Puppet.Chest].Then(new(0, 0.72f * p.Trunk + p.HeadUp, 0), Then(X(-0.75f * lean * (1 - down) + j[Motions.HeadX]), Y(-0.7f * twist + j[Motions.HeadY])));
         b[Puppet.Jaw] = b[Puppet.Head];
@@ -224,7 +242,10 @@ public static class Moves
         b[Puppet.WingL] = b[Puppet.Chest].Then(back, Then(Z(0.12f * MathF.Sin(1.5f * t + 0.8f)), Y(flap)));
         b[Puppet.WingR] = b[Puppet.Chest].Then(back with { X = -back.X }, Then(Z(-0.12f * MathF.Sin(1.5f * t + 0.8f)), Y(-flap)));
         b[Puppet.Loose] = new(b[Puppet.Chest].P, Y(0.7f * t + 1.8f * cast * MathF.Sin(0.9f * t)));
-        Tail(b, b[Puppet.Pelvis].Then(new(0, 0.01f, 0.09f), X(-0.75f - 0.5f * run)), 0.20f, t, 0.35f, 0.30f + 0.25f * a.Hurt);
+        if (p.Below != Below.Legs)
+            Half(p, a, b, t, run, j[Motions.Spin] + 0.4f * twist);
+        else
+            Tail(b, b[Puppet.Pelvis].Then(new(0, 0.01f, 0.09f), X(-0.75f - 0.5f * run)), 0.20f, t, 0.35f, 0.30f + 0.25f * a.Hurt);
     }
 
     // where the point of the weapon was a moment ago, for the arc of light behind it: From = a part of the way up the blade
@@ -259,6 +280,11 @@ public static class Moves
         var (up, hit) = down > 0.1f ? default : Blow(a.At);
         var way = a.At > 0 ? a.Way : -1;
         var breath = MathF.Sin(1.4f * t);
+        Span<float> x = stackalloc float[Feats.Count];
+        Feats.Play(down > 0.1f ? null : Feats.Find(Rig.Beast, way), a.At, x);
+        if (a.Style % 6 > 2)
+            Casting(a.Style, cast, a.Charge, x);
+        var other = way >= Feats.First;
         float bite = 0, clawL = 0, clawR = 0, leap = 0, spin = 0, roar = 0, stamp = 0, sniff = 0, shake = 0, look = 0, rise = 0.45f * up - 0.10f * hit, fwd = 0.20f * hit;
         switch (way)
         {
@@ -278,32 +304,36 @@ public static class Moves
             case 11: (sniff, rise, fwd) = (Math.Clamp(MathF.Min(a.At / 0.25f, (1 - a.At) / 0.25f), 0, 1), 0, 0); break;
             case 12: (look, rise, fwd) = (MathF.Sin(MathF.Tau * a.At), 0, 0); break;
         }
+        if (other)
+            (up, hit, rise, fwd) = (0, 0, 0, 0);
+        (rise, fwd, look, spin, leap, sniff) = (rise + x[Feats.Rise], fwd + x[Feats.Fwd], look + x[Feats.Look], spin + x[Feats.Turn], leap + MathF.Max(0, x[Feats.High]) / 0.55f, sniff + MathF.Max(0, -x[Feats.Nod]));
         // ways to cast: rears up, roars from a crouch, wings wide and head low
         var crouch = 0f;
         var wings = 0f;
-        switch (a.Style % 3)
+        switch (a.Style % 6)
         {
+            case > 2: crouch = x[Feats.Curl]; wings = x[Feats.Open]; break;
             case 0: rise += 0.62f * cast; break;
             case 1: (roar, crouch) = (MathF.Max(roar, cast), cast); break;
             default: (wings, crouch, sniff) = (cast, 0.5f * cast, MathF.Max(sniff, 0.55f * cast)); break;
         }
         var reared = MathF.Max(0, rise) / 0.62f;
         rise -= 0.12f * a.Hurt - 0.04f * MathF.Sin(2 * a.Stride) * run;
-        crouch = MathF.Max(crouch, 0.7f * roar);
+        crouch = MathF.Max(MathF.Max(crouch, 0.7f * roar), MathF.Min(1, x[Feats.Curl]));
         // hind legs carry it
         var (thL, thR) = (Mix(0.48f, 0.35f + 0.60f * s, run) + 0.15f * crouch, Mix(0.40f, 0.35f - 0.60f * s, run) + 0.15f * crouch);
         var (knL, knR) = (Mix(-0.80f, -0.60f - 0.55f * MathF.Max(0, c), run) - 0.30f * crouch, Mix(-0.72f, -0.60f - 0.55f * MathF.Max(0, -c), run) - 0.30f * crouch);
         (thL, thR, knL, knR) = (thL - 0.9f * leap, thR - 0.8f * leap, knL + 0.4f * leap, knR + 0.4f * leap);
         var stand = MathF.Max(p.Thigh * MathF.Cos(thL) + p.Shin * MathF.Cos(thL + knL), p.Thigh * MathF.Cos(thR) + p.Shin * MathF.Cos(thR + knR)) + 0.05f * run * MathF.Abs(c) + 0.55f * leap;
-        var tremble = 0.04f * MathF.Sin(31 * t) * MathF.Max(roar, a.Charge * cast) + 0.16f * shake * MathF.Sin(24 * a.At);
-        b[Puppet.Pelvis] = new(new(0.10f * a.Hurt, Mix(stand + 0.03f, 0.20f, down), 0.45f - fwd), Then(Then(X(rise), Z(1.45f * down + tremble + 0.10f * a.Hurt)), Y(spin + 0.25f * (clawL - clawR) * hit)));
+        var tremble = 0.04f * MathF.Sin(31 * t) * MathF.Max(roar, a.Charge * cast) + 0.16f * shake * MathF.Sin(24 * a.At) + 0.04f * x[Feats.Shake] * MathF.Sin(31 * t);
+        b[Puppet.Pelvis] = new(new(0.10f * a.Hurt + x[Feats.Aside], Mix(stand + 0.03f, 0.20f, down), 0.45f - fwd), Then(Then(X(rise), Z(1.45f * down + tremble + 0.10f * a.Hurt + x[Feats.Roll])), Y(spin + 0.25f * (clawL - clawR) * hit)));
         b[Puppet.Chest] = b[Puppet.Pelvis].Then(new(0, 0.02f * breath, -p.Trunk), Then(X(-0.35f * rise - 0.10f * crouch), Y(0.08f * MathF.Sin(0.7f * t) + 0.25f * look)));
         var paws = reared + 0.9f * leap;
         var (auL, auR) = (Mix(-0.12f, -0.65f * s, run) + 1.0f * paws - 0.3f * stamp + 0.15f * crouch, Mix(-0.20f, 0.65f * s, run) + 0.7f * paws - 0.3f * stamp + 0.15f * crouch);
         var (feL, feR) = (Mix(0.14f, -0.45f * MathF.Max(0, -c), run) - 0.9f * paws * (1 - leap), Mix(0.22f, -0.45f * MathF.Max(0, c), run) - 0.7f * paws * (1 - leap));
         // a claw: the paw goes up and out, then rakes across
-        (auL, auR) = (auL + (way == 1 ? 1.35f * up + 0.85f * hit : way == 7 ? 1.5f * clawL : 0), auR + (way == 2 ? 1.35f * up + 0.85f * hit : way == 7 ? 1.5f * clawR : way == 14 ? 0.6f * clawR : 0));
-        (feL, feR) = (feL - (way == 1 ? 0.9f * up : 0), feR - (way == 2 ? 0.9f * up : 0));
+        (auL, auR) = (auL + (way == 1 ? 1.35f * up + 0.85f * hit : way == 7 ? 1.5f * clawL : 1.35f * x[Feats.Left]), auR + (way == 2 ? 1.35f * up + 0.85f * hit : way == 7 ? 1.5f * clawR : way == 14 ? 0.6f * clawR : 1.35f * x[Feats.Right]));
+        (feL, feR) = (feL - (way == 1 ? 0.9f * up : 0.9f * MathF.Max(0, x[Feats.Left])), feR - (way == 2 ? 0.9f * up : 0.9f * MathF.Max(0, x[Feats.Right])));
         b[Puppet.ArmL] = b[Puppet.Chest].Then(new(p.Wide, 0, 0), Then(Z(way == 1 ? 0.65f * up - 0.55f * hit : 0), X(auL - 0.4f * rise)));
         b[Puppet.ArmR] = b[Puppet.Chest].Then(new(-p.Wide, 0, 0), Then(Z(way == 2 ? -0.65f * up + 0.55f * hit : 0), X(auR - 0.4f * rise)));
         b[Puppet.ForeL] = b[Puppet.ArmL].Then(new(0, -p.Upper, 0), X(feL));
@@ -312,13 +342,13 @@ public static class Moves
         b[Puppet.LegR] = b[Puppet.Pelvis].Then(new(-p.Wide, 0, 0), X(thR - 0.7f * rise));
         b[Puppet.ShinL] = b[Puppet.LegL].Then(new(0, -p.Thigh, 0), X(knL));
         b[Puppet.ShinR] = b[Puppet.LegR].Then(new(0, -p.Thigh, 0), X(knR));
-        var nod = -0.22f - 0.35f * rise + 0.05f * breath + 0.62f * roar - 0.65f * sniff - 0.35f * bite + 0.35f * a.Hurt;
-        b[Puppet.Head] = b[Puppet.Chest].Then(new(0, 0.36f + 0.012f * breath + 0.10f * roar - 0.22f * sniff, -0.40f - 0.14f * bite), Then(X(nod), Y(0.22f * MathF.Sin(0.6f * t) * (1 - cast) + 0.7f * look + 0.10f * roar * MathF.Sin(23 * t) + 0.5f * shake * MathF.Sin(24 * a.At))));
-        b[Puppet.Jaw] = b[Puppet.Head].Then(new(0, -0.085f, -0.01f), X(-(0.16f + 0.07f * breath + 0.45f * MathF.Max(MathF.Max(reared, roar), way is 0 or 3 ? MathF.Max(up, 0.3f * bite) : hit))));
+        var nod = -0.22f - 0.35f * rise + 0.05f * breath + 0.62f * roar - 0.65f * sniff - 0.35f * bite + 0.35f * a.Hurt + 0.6f * MathF.Max(0, x[Feats.Nod]);
+        b[Puppet.Head] = b[Puppet.Chest].Then(new(0, (p.HeadUp > 0.201f ? p.HeadUp : 0.36f) + 0.012f * breath + 0.10f * roar - 0.22f * sniff, -(p.Stance > 0.901f ? p.Stance - 0.5f : 0.40f) - 0.14f * bite), Then(X(nod), Y(0.22f * MathF.Sin(0.6f * t) * (1 - cast) + 0.7f * look + 0.10f * roar * MathF.Sin(23 * t) + 0.5f * shake * MathF.Sin(24 * a.At))));
+        b[Puppet.Jaw] = b[Puppet.Head].Then(new(0, -0.085f, -0.01f), X(-(0.16f + 0.07f * breath + 0.45f * MathF.Max(MathF.Max(reared, roar), way is 0 or 3 ? MathF.Max(up, 0.3f * bite) : MathF.Max(hit, x[Feats.Jaw])))));
         var flap = 0.35f * MathF.Sin(1.6f * t) + cast * 0.5f * MathF.Sin(5 * t) + 0.55f * wings + 0.7f * leap + 0.4f * roar;
         b[Puppet.WingL] = b[Puppet.Chest].Then(new(0.10f, 0.16f, 0.22f), Then(Z(0.15f + flap), Y(-0.35f - 0.3f * run + 0.3f * wings)));
         b[Puppet.WingR] = b[Puppet.Chest].Then(new(-0.10f, 0.16f, 0.22f), Then(Z(-0.15f - flap), Y(0.35f + 0.3f * run - 0.3f * wings)));
-        Tail(b, b[Puppet.Pelvis].Then(new(0, 0.05f, 0.12f), X(-1.15f - 0.25f * roar)), 0.34f, t, -0.12f - 0.25f * cast, 0.32f + (way == 4 ? 0.35f : 0));
+        Tail(b, b[Puppet.Pelvis].Then(new(0, 0.05f, 0.12f), X(-1.15f - 0.25f * roar)), p.TailLong, t, -0.12f - 0.25f * cast, 0.32f + (way == 4 ? 0.35f : 0) + 0.5f * MathF.Abs(x[Feats.Tail]));
         (b[Puppet.Tool], b[Puppet.Off], b[Puppet.Loose]) = (b[Puppet.Chest], b[Puppet.Chest], b[Puppet.Chest]);
         (b[Puppet.Arm2L], b[Puppet.Arm2R], b[Puppet.Fore2L], b[Puppet.Fore2R]) = (b[Puppet.Chest], b[Puppet.Chest], b[Puppet.Chest], b[Puppet.Chest]);
     }
@@ -387,6 +417,10 @@ public static class Moves
         var t = a.Time + 10 * p.Mood;
         var (up, hit) = a.Down > 0.1f ? default : Blow(a.At);
         var (cast, down) = (a.Cast * (1 - a.Down), a.Down);
+        Span<float> x = stackalloc float[Feats.Count];
+        Feats.Play(down > 0.1f ? null : Feats.Find(Rig.Machine, a.At > 0 ? a.Way : -1), a.At, x);
+        if (a.Style % 6 > 2)
+            Casting(a.Style, cast, a.Charge, x);
         var way = a.At > 0 && a.Way < 2 * MachineWays ? a.Way % MachineWays : -1;
         var (fwd, high, turn, open, tip) = way switch
         {
@@ -394,13 +428,15 @@ public static class Moves
             2 => (0.15f * hit, 0.55f * up - 0.35f * hit, 0f, 0.3f * up, 0.25f * up - 0.35f * hit),
             3 => (0f, 0.15f * hit, 0f, -0.35f * up + 1.1f * hit, 0f),
             4 => (0.10f * up - 0.35f * hit, 0f, 0f, 0.2f * hit, -0.15f * up + 0.40f * hit),
-            _ => (0.35f * hit - 0.12f * up, 0f, 0f, 0f, 0.20f * up - 0.30f * hit),
+            0 => (0.35f * hit - 0.12f * up, 0f, 0f, 0f, 0.20f * up - 0.30f * hit),
+            _ => (0f, 0f, 0f, 0f, 0f),
         };
+        (fwd, high, turn, open, tip) = (fwd + x[Feats.Fwd], high + x[Feats.High], turn + x[Feats.Turn], open + x[Feats.Open], tip + x[Feats.Rise]);
         // ways to cast: spins up, climbs and opens, hangs still and shakes
-        var (fast, wide, still) = (a.Style % 3) switch { 0 => (cast, 0f, 0f), 1 => (0.4f * cast, cast, 0f), _ => (0.15f * cast, -0.3f * cast, cast) };
-        var shiver = 0.05f * MathF.Sin(33 * t) * MathF.Max(still * (0.4f + a.Charge), a.Hurt);
-        var core = new Bone(new(shiver, Mix(p.Hip + 0.07f * MathF.Sin(1.2f * t) * (1 - still) + 0.12f * cast + 0.20f * MathF.Max(0, wide) + high, 0.30f, down), 0.30f * a.Hurt - fwd),
-            Then(Then(X(-0.18f * a.Run + 0.10f * MathF.Sin(0.8f * t) * (1 - still) + tip + 0.35f * a.Hurt), Z(0.08f * MathF.Sin(1.1f * t) + 1.1f * down + 0.35f * a.Veer * a.Run)), Y(turn)));
+        var (fast, wide, still) = (a.Style % 6) switch { > 2 => (0.5f * cast, 0f, 0f), 0 => (cast, 0f, 0f), 1 => (0.4f * cast, cast, 0f), _ => (0.15f * cast, -0.3f * cast, cast) };
+        var shiver = 0.05f * MathF.Sin(33 * t) * MathF.Max(MathF.Max(still * (0.4f + a.Charge), a.Hurt), x[Feats.Shake]);
+        var core = new Bone(new(shiver + x[Feats.Aside], Mix(p.Hip + 0.07f * MathF.Sin(1.2f * t) * (1 - still) + 0.12f * cast + 0.20f * MathF.Max(0, wide) + high, 0.30f, down), 0.30f * a.Hurt - fwd),
+            Then(Then(X(-0.18f * a.Run + 0.10f * MathF.Sin(0.8f * t) * (1 - still) + tip + 0.35f * a.Hurt), Z(0.08f * MathF.Sin(1.1f * t) + 1.1f * down + 0.35f * a.Veer * a.Run + x[Feats.Roll])), Y(turn)));
         for (var i = 0; i < Puppet.Count; ++i)
             b[i] = core;
         b[Puppet.Chest] = core.Then(default, Y(0.35f * t + 2.2f * fast * MathF.Sin(1.1f * t)));

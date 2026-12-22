@@ -11,7 +11,9 @@ public readonly record struct Bone(Vector3 P, Quaternion Q)
     public Bone Then(Vector3 at, Quaternion q) => new(On(at), Quaternion.Concatenate(q, Q));
 }
 
-public enum Rig { Human, Beast, Machine, Critter }
+public enum Rig { Human, Beast, Machine, Critter, Serpent, Crawler, Flyer, Idol, Kraken, Strider }
+public enum Below { Legs, Snake, Spider, Horse }    // what somebody with two arms stands on
+public enum Shed { Dust, Embers, Feathers, Bolts, Drops } // what comes off a boss when it strikes
 public enum Arm { Fists, SwordShield, Axe, Lance, Bow, Staff, Book, Daggers, Gun, Greatsword, Globe, Katana, Rapier, Gunblade, Chakrams, Scythe, Nouliths, Twins, Brush, Claws }
 public enum Tone : byte { Plate, Neon, Suit, Chrome }  // armour, light, the dark stuff between the plates, bare metal
 
@@ -29,6 +31,16 @@ public sealed class Puppet
     public int Hands = 2;                   // 4: a second pair of arms
     public float Mood;                      // 0..1: how it stands about
     public float Reach;                     // how long its weapon is, from the hand
+    public Below Below;                     // no legs of its own, but the body of something else
+    public int Legs = 3;                    // pairs of legs, for what crawls
+    public float Stance = 0.9f;             // how far from the middle its feet are, for what crawls
+    public bool Pincers;                    // the first pair of limbs is raised, not walked on
+    public float TailLong = 0.30f;          // one of the three pieces of its tail
+    public float Droop;                     // 0 = holds itself up, 1 = lies along the ground, hangs down
+    public Shed Shed;
+    public string Model = "";               // which of the bosses it is
+    public float Fit = 1;                   // drawn smaller when it is broad, so that no boss hides more of the floor than another
+    public (int Bone, Vector3 At) Mouth = (Jaw, new(0, 0, -0.32f)); // where the glow of a cast gathers on a creature
     public Cloth[] Cloths = [];
     public Grain[] Grains = [];
     public int[] GrainAt = [];              // where the grains of every part begin
@@ -162,8 +174,19 @@ public sealed class Smith(uint seed)
         End(bone, p0, f0, e0);
     }
 
+    // while this is set, whatever is built is moved, turned and made larger with it: the same head on another neck
+    public (Vector3 At, Quaternion Q, float S)? Place;
+
     private void End(int bone, int p0, int f0, int e0)
     {
+        if (Place is { } m)
+        {
+            for (var i = p0; i < _points.Count; ++i)
+                _points[i] = m.At + Vector3.Transform(_points[i] * m.S, m.Q);
+            for (var i = f0; i < _faces.Count; ++i)
+                if (_faces[i].Normal != default)
+                    _faces[i] = _faces[i] with { Normal = Vector3.Transform(_faces[i].Normal, m.Q) };
+        }
         var sum = Vector3.Zero;
         for (var i = p0; i < _points.Count; ++i)
             sum += _points[i];

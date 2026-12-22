@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The brain: a module for VBM (Boss Mod). BM = folder of the installed BossMod plugin, HK = Dalamud Hooks folder; build.ps1 in the
+    root folder fills both in.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>BossMod.Afterimage</AssemblyName>
+    <RootNamespace>BossMod.Autorotation.Custom</RootNamespace>
+    <Version>0.1.0</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <DebugType>embedded</DebugType>
+    <NoWarn>CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Core\Guard.cs" Link="Core\Guard.cs" />
+    <Compile Include="..\Core\GuardProtect.cs" Link="Core\GuardProtect.cs" />
+    <Compile Include="..\Core\Vulnerability.cs" Link="Core\Vulnerability.cs" />
+    <Compile Include="..\Core\HitSizes.cs" Link="Core\HitSizes.cs" />
+    <Compile Include="..\Core\BossMemory.cs" Link="Core\BossMemory.cs" />
+    <Compile Include="..\Core\FightMemory.cs" Link="Core\FightMemory.cs" />
+    <Compile Include="..\Core\DangerMap.cs" Link="Core\DangerMap.cs" />
+    <Compile Include="..\Core\Lessons.cs" Link="Core\Lessons.cs" />
+    <Compile Include="..\Core\ArenaShape.cs" Link="Core\ArenaShape.cs" />
+    <Compile Include="..\Core\Repairs.cs" Link="Core\Repairs.cs" />
+    <Compile Include="..\Core\Measured.cs" Link="Core\Measured.cs" />
+    <Compile Include="..\Core\FirstSight.cs" Link="Core\FirstSight.cs" />
+    <Compile Include="..\Core\Names.cs" Link="Core\Names.cs" />
+    <Compile Include="..\Core\Signals.cs" Link="Core\Signals.cs" />
+    <Compile Include="..\Core\Standin.cs" Link="Core\Standin.cs" />
+    <EmbeddedResource Include="..\Core\HitSizes.seed.tsv" LogicalName="HitSizes.seed.tsv" />
+    <EmbeddedResource Include="..\Core\Names.seed.tsv" LogicalName="Names.seed.tsv" />
+    <EmbeddedResource Include="..\Core\Timelines.bin" LogicalName="Timelines.bin" />
+    <EmbeddedResource Include="..\Core\Repairs.seed.tsv" LogicalName="Repairs.seed.tsv" Condition="Exists('..\Core\Repairs.seed.tsv')" />
+    <EmbeddedResource Include="..\Core\Measured.seed.tsv" LogicalName="Measured.seed.tsv" Condition="Exists('..\Core\Measured.seed.tsv')" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="BossMod"><HintPath>$(BM)\BossMod.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Dalamud"><HintPath>$(HK)\Dalamud.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Dalamud.Bindings.ImGui"><HintPath>$(HK)\Dalamud.Bindings.ImGui.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FFXIVClientStructs"><HintPath>$(HK)\FFXIVClientStructs.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="InteropGenerator.Runtime"><HintPath>$(HK)\InteropGenerator.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Lumina"><HintPath>$(HK)\Lumina.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Lumina.Excel"><HintPath>$(HK)\Lumina.Excel.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

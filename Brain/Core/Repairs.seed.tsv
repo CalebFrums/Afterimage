@@ -1,0 +1,317 @@
+# measured on recorded pulls; columns: Core\Repairs.cs
+A10Aquarius	41663	Scoop	3	1	0	0	19	1	1	1	0	0	0	3	0	0.42
+A10Despot	41393	Scrapline	4	7	0	0	22	1	1	0	0	0	0	0	0	1.87
+A10Despot	41672	Wing Cutter	4	1	0	0	27	1	1	1	0	0	0	3	0	0.29
+A11Byregot	29046	Ordeal of Thunder	1	8	0	0	0	8	0	0	1	0	0	0	0	0.00
+A11Prishe	40935	Banishga	4	32	0	0	0	32	0	0	4	0	0	0	0	3.27
+A11Prishe	40954	Banishga IV	4	31	0	0	0	31	0	0	4	0	0	0	0	3.18
+A11Prishe	40955	Explosion	164	8	3	0	1270	1	1	46	0	0	0	0	0	0.65
+A11SerialJointedCommandModel	18618	Air-to-surface Energy	0	0	0	0	0	0	0	0	0	0	0	392	1	0.00
+A11SerialJointedCommandModel	18627	Shockwave	2	16	0	0	0	11	3	0	2	8	0	0	0	2.63
+A11SerialJointedCommandModel	18639	Forceful Impact	6	48	0	0	0	1	0	0	6	0	0	0	0	14.24
+A12Fafnir	40854	Dark Matter Blast	4	32	0	0	0	32	0	0	4	0	0	0	0	2.11
+A12HashmalBringerOfOrder	9660	Command Tower	1	7	0	0	0	7	0	0	1	7	0	0	0	1.09
+A12HashmalBringerOfOrder	9677	Jagged Edge	39	7	0	0	279	1	1	20	0	0	0	0	0	3.00
+A12Hobbes	18443	Shocking Discharge	8	1	0	0	63	1	0	23	0	0	0	0	0	0.28
+A12Hobbes	18450	Impact	8	24	0	0	40	23	23	1	3	0	0	0	0	4.38
+A12Hobbes	18460	Convenient Self-destruction	0	0	0	0	0	0	0	0	0	0	0	32	4	0.00
+A12Rhalgr	28847	Hand of the Destroyer	1	1	0	0	7	1	0	0	0	1	0	0	0	0.39
+A12Rhalgr	28848	Hand of the Destroyer	1	1	0	0	7	1	0	0	0	0	0	0	0	0.33
+A12Rhalgr	28854	Broken World	1	8	0	0	0	8	0	0	1	0	0	0	0	1.64
+A12Rhalgr	29460	Rhalgr's Beacon	1	1	0	0	7	1	0	0	0	0	0	0	0	3.48
+A13ArkAngels	41069	Spiral Finish	4	32	0	0	0	32	0	0	4	18	0	0	0	1.25
+A13ArkAngels	41077	Rampage	4	5	0	0	21	5	0	0	0	0	0	0	0	1.87
+A13ArkAngels	41081	Tachi Yukikaze	160	14	3	0	1199	6	0	68	0	0	0	0	0	3.64
+A13ArkAngels	41082	Tachi Gekko	8	6	57	0	0	4	0	0	0	0	0	0	0	0.01
+A13ArkAngels	41092	Cross Reaver	7	3	0	0	40	1	0	0	0	0	0	0	0	2.21
+A13ArkAngels	41093	Dominion Slash	4	31	0	0	0	31	0	0	4	0	0	0	0	6.77
+A13ArkAngels	41097	Holy	4	30	0	0	0	30	0	0	4	0	0	0	0	4.99
+A13Azeyma	28827	Illuminating Glimpse	3	24	0	0	0	24	0	0	3	17	0	0	0	1.64
+A13Azeyma	28833	Warden's Prominence	2	16	0	0	0	16	0	0	2	0	0	0	0	1.47
+A14AllaganBomb	1774	Desolation	16	3	0	0	120	3	0	0	0	0	0	0	0	0.73
+A14Echidna	5150	Serpentine Strike	4	10	0	0	19	0	0	0	0	0	0	0	0	1.68
+A14Engels	18223	Marx Smash	4	5	1	0	20	5	0	0	0	0	0	0	0	2.74
+A14Engels	18245	Demolish Structure	2	14	0	0	0	14	0	0	2	0	0	0	0	2.33
+A14Naldthal	28904	As Above, So Below	2	16	0	0	0	16	0	0	2	0	0	0	0	0.61
+A14Naldthal	28905	As Above, So Below	2	16	0	0	0	16	0	0	2	0	0	0	0	1.15
+A14Rofocale	9843	Unholy Darkness	2	2	0	0	13	2	0	5	0	0	0	0	0	0.54
+A14ShadowLord	40777	Implosion	5	1	0	0	31	1	1	2	0	0	0	0	0	0.15
+A14ShadowLord	40778	Chthonic Fury	4	32	0	0	0	32	0	0	4	0	0	0	0	2.77
+A14ShadowLord	40779	Chthonic Fury	4	31	0	0	0	31	0	0	4	0	0	0	0	3.20
+A14ShadowLord	40809	Flames of Hatred	4	32	0	0	0	32	0	0	4	0	0	0	0	3.96
+A14ShadowLord	41532	Dark Nebula	4	32	0	0	0	32	0	0	4	24	0	0	0	0.37
+A15ArgathThadalfus	9376	the Word	0	0	0	0	0	0	0	0	0	0	0	4	6	0.00
+A15WalkingFortress	18668	Total Annihilation Maneuver	2	16	0	0	0	16	16	0	2	0	0	0	0	5.42
+A16Phlegethon	1725	Great Divide	0	0	0	0	0	0	0	0	0	0	0	11	1	0.00
+A21AegisUnit	20631	Maneuver Saturation Bombing	2	16	0	0	0	16	0	0	2	0	0	0	0	4.72
+A21Famfrit	11344	Tsunami	2	16	0	0	0	16	0	0	2	6	0	0	0	0.98
+A22Adds	21009	Maneuver Volt Array	3	24	0	0	0	24	0	0	3	0	0	0	0	4.39
+A22Belias	11492	Crimson Cyclone	0	0	0	0	0	0	0	0	0	0	0	5	1	0.00
+A22GlasyaLabolas	2346	Astral Punch	0	0	0	0	0	0	0	0	0	0	0	9	1	0.00
+A22OmegaTheOne	44303	Chemical Bomb	4	32	0	0	0	26	0	0	4	0	0	0	0	1.50
+A22OmegaTheOne	44335	Hyper Pulse	1	8	0	0	0	4	0	0	1	0	0	0	0	1.64
+A22UltimaOmega	44338	Energy Ray	6	4	0	0	43	2	2	0	0	0	0	0	0	1.86
+A23Kamlanaut	44222	Shield Bash	2	16	0	0	0	16	0	0	2	7	0	0	0	0.65
+A24Ealdnarche	44366	Cronos Sling	3	5	0	0	16	1	0	0	0	0	0	0	0	2.34
+A24Ealdnarche	44372	Gaea Stream	36	4	0	0	259	1	1	13	0	0	0	0	0	2.28
+A24Ealdnarche	44373	Gaea Stream	176	5	3	0	1337	1	1	97	0	0	0	0	0	1.90
+A24Ealdnarche	44382	Omega Javelin	27	1	0	0	204	1	0	0	0	0	0	0	0	0.65
+A24Ealdnarche	44385	Flare	5	1	0	0	33	1	0	0	0	0	0	0	0	0.63
+A24Ealdnarche	44395	Tornado	2	16	0	0	0	16	8	0	2	10	0	0	0	1.11
+A24Ealdnarche	44404	Stellar Burst	2	16	0	0	0	8	0	0	2	0	0	0	0	1.96
+A24Ealdnarche	44406	Duplicate	28	2	0	0	218	1	0	61	0	0	0	0	0	1.09
+A24Yiazmat	11599	Rake	0	0	0	0	0	0	0	0	0	0	0	23	0	0.00
+A25Compound2P	20906	Relentless Spiral	18	3	0	0	128	1	1	2	0	0	0	0	0	2.41
+A31KnaveOfHearts	24239	Light Leap	6	45	0	0	3	43	0	0	6	0	0	0	0	6.73
+A31KnaveOfHearts	24241	Lunge	4	32	0	0	0	31	15	0	4	27	0	0	0	7.48
+A31Mustadio	14135	Last Testament	4	24	4	0	0	24	0	0	4	0	0	0	0	20.04
+A32Agrias	14423	Judgment Blade	6	19	26	0	0	19	0	0	0	19	0	0	0	8.70
+A32Agrias	14430	Mortal Blow	6	13	6	0	21	13	0	0	0	0	0	0	0	5.82
+A32Agrias	14433	Heavenly Judgment	3	22	1	0	0	22	0	0	3	0	0	0	0	183.39
+A32HanselAndGretel	23647	Uneven Footing	2	15	0	0	0	14	0	0	2	0	0	0	0	7.50
+A32MedusaSwarmsinger	50102	Petrifaction	4	1	31	0	0	1	0	0	0	0	0	0	0	0.64
+A32MedusaSwarmsinger	50481	Leaping Cleave	4	32	0	0	0	31	7	0	4	19	0	0	0	3.15
+A33AlexanderResurrected	50137	Divine Arrow	42	6	1	1	260	1	1	29	0	0	0	0	0	5.48
+A33AlexanderResurrected	50165	Holy II	60	6	0	0	449	5	5	339	0	0	0	0	0	0.00
+A33RedGirl	24607	Point White	0	0	0	0	0	0	0	0	0	0	0	14	3	0.00
+A33RedGirl	24608	Point Black	0	0	0	0	0	0	0	0	0	0	0	9	3	0.00
+A33RedGirl	24609	Point White	0	0	0	0	0	0	0	0	0	0	0	7	1	0.00
+A33RedGirl	24973	Wave White	3	2	12	0	9	2	0	0	0	0	0	0	0	0.80
+A33ThunderGod	14155	Hallowed Bolt	0	0	0	0	0	0	0	0	0	0	0	18	1	0.00
+A34FiveHeadedDragon	3283	Fermata	0	0	0	0	0	0	0	0	0	0	0	2	1	0.00
+A34UltimaTheHighSeraph	14551	Towerfall	0	0	0	0	0	0	0	0	0	0	0	4	1	0.00
+A34UltimaTheHighSeraph	14553	Hammerfall	2	13	0	0	2	13	0	0	2	0	0	0	0	6.64
+A35Atomos	3416	Shockwave	11	31	0	0	57	15	0	8	4	29	0	0	0	7.05
+A35FalseIdol	23538	Shockwave	2	14	0	0	0	6	6	0	2	12	0	0	0	1.52
+A35Promathia	50332	Pestilent Penance	60	4	1	0	451	1	1	36	0	0	0	0	0	1.73
+A35Promathia	50349	Empty Seed	17	47	0	0	87	46	12	2	3	40	0	0	0	11.17
+A35XunZi	24697	Deploy Armaments	2	3	0	0	13	3	0	0	0	0	0	0	0	2.05
+A36Cerberus	3246	Tail Blow	13	2	2	0	86	2	0	6	0	2	0	0	0	1.07
+A36Cerberus	3249	Mini	16	4	2	0	119	3	0	41	0	0	0	0	0	0.08
+A36ShinryuParadox	49107	Cosmic Breath	8	4	60	0	0	4	0	0	0	0	0	0	0	1.79
+A36ShinryuParadox	49110	Cosmic Tail	8	1	62	0	0	1	0	0	0	0	0	0	0	1.00
+A36ShinryuParadox	49115	Twilight Radiance	0	0	0	0	0	0	0	0	0	0	0	8	1	0.00
+A36ShinryuParadox	49127	Starflare	80	13	41	0	545	3	1	190	0	0	0	0	0	6.02
+A36ShinryuParadox	49169	Cosmic Flame	0	0	0	0	0	0	0	0	0	0	0	175	1	0.00
+D011Lugat	8022	Amorphous Applause	69	0	0	0	145	0	0	0	0	0	0	1	1	0.00
+D011Lugat	8024	Sea Swallows All	26	104	0	0	0	104	0	0	26	104	0	0	0	16.53
+D011Lugat	8025	Overtow	14	56	0	0	0	56	0	0	14	56	0	0	0	11.72
+D011PrimePunutiy	36502	Bury	22	1	0	0	71	1	1	6	0	0	0	0	0	0.31
+D011PrimePunutiy	36504	Bury	22	1	0	0	68	1	1	0	0	0	0	0	0	0.45
+D013Apollyon	36360	Cutting Wind	0	0	0	0	0	0	0	0	0	0	0	172	1	0.00
+D013Lorelei	8039	Somber Melody	26	104	0	0	0	104	0	0	26	0	0	0	0	28.16
+D013MagusSisters	25268	Delta Blizzard III	30	120	0	0	0	102	0	0	30	0	0	0	0	14.68
+D021Barnabas	25327	Electromagnetic Release	20	3	0	0	50	1	1	0	0	0	0	0	0	1.27
+D021Raskovnik	3797	Phytobeam	3	1	0	0	9	1	0	0	0	0	0	0	0	0.34
+D022Kahderyor	36153	Crystalline Crush	18	72	0	0	0	72	0	0	18	0	0	0	0	19.30
+D022Lugae	25332	Mighty Blow	125	2	98	0	377	2	0	0	0	0	0	0	0	0.81
+D022RubyPrincess	8058	Seduce	37	35	113	0	0	1	0	0	0	0	0	0	0	4.05
+D023Anima	21239	Coffin Scratch	0	0	0	0	0	0	0	0	0	0	0	85	1	0.00
+D023Gurfurlur	36307	Great Flood	37	148	0	0	0	143	127	0	37	144	0	0	0	20.19
+D023Gurfurlur	36310	Windswrath	31	123	0	0	0	119	104	0	31	116	0	0	0	37.56
+D023Gurfurlur	39074	Windswrath	30	120	0	0	0	81	81	0	30	118	0	0	0	38.04
+D023ShisuiYohi	8065	Black Tide	49	5	15	0	95	5	0	0	0	0	0	0	0	2.02
+D023ShisuiYohi	8066	Mad Stare	47	8	180	0	0	8	0	0	0	0	0	0	0	1.04
+D031FeatherRay	36738	Burst	720	6	2	0	2765	5	0	52	0	0	0	0	0	4.01
+D031Rangda	3893	Lightning Bolt	62	7	1	1	199	1	1	53	0	0	0	0	0	0.76
+D032Gyascutus	31234	Body Slam	5	20	0	0	0	20	16	0	5	17	0	0	0	2.18
+D033Maulskull	36666	Skullcrush	21	1	0	0	17	0	0	10	0	0	0	1	1	105.86
+D033Maulskull	36667	Impact	21	84	0	0	0	44	44	0	21	78	0	1	0	6.80
+D033Maulskull	36677	Impact	11	44	0	0	0	13	13	0	11	38	0	0	0	4.87
+D033Maulskull	36707	Impact	35	138	0	0	0	111	111	0	35	137	0	0	0	8.13
+D033Nidhogg	30197	Hot Tail	10	1	2	0	17	1	0	0	0	0	0	0	0	0.37
+D033Nidhogg	30209	Roast	5	1	0	0	8	1	1	0	0	0	0	0	0	0.09
+D033Yol	7953	Pinion	68	10	1	0	225	1	1	56	0	0	0	0	0	0.31
+D040VanguardAerostat2	38060	Electrobeam	12	6	0	0	35	1	1	18	0	0	0	4	0	0.33
+D040VanguardAerostat2	38452	Incendiary Ring	11	8	0	0	27	2	2	0	2	0	0	1	0	1.74
+D040VanguardAerostat2	39017	Spread Shot	24	7	0	0	46	2	2	0	0	0	0	0	0	2.71
+D040VanguardSentryR7	38451	Floater Turn	15	2	0	0	54	1	1	1	0	0	0	0	0	0.14
+D040VanguardSentryR7	39018	Spinning Axle	69	7	1	0	155	2	2	3	0	0	0	0	0	2.28
+D041Firemane	40588	Fireflow	8	1	0	0	28	1	1	0	0	0	0	0	0	0.33
+D041GreaterArmadillo	15593	Flail Smash	37	148	0	0	0	49	0	0	37	0	0	0	0	36.60
+D041MagitekRearguard	8349	Cermet Pile	0	0	0	0	0	0	0	0	0	0	0	98	27	0.00
+D041MagitekRearguard	8351	Garlean Fire	783	7	8	1	2901	3	0	563	0	0	0	3	0	2.44
+D042MagitekHexadrone	8357	Magitek Missiles	60	81	2	1	153	12	0	112	22	0	0	0	0	23.63
+D042Protector	37151	Blast Cannon	560	9	23	0	1965	2	2	88	0	0	0	0	0	2.57
+D042Protector	37155	Homing Cannon	2528	310	118	36	8696	17	17	5173	0	0	0	0	0	28.57
+D042SerGrinnauxTheBull	4135	Faith Unmoving	12	48	0	0	0	46	0	0	12	45	0	0	0	5.53
+D043Hermes	25891	Cosmic Kiss	72	288	0	0	0	288	0	0	72	0	0	0	0	19.29
+D043Hermes	25900	True Aero	0	0	0	0	0	0	0	0	0	0	0	60	8	0.00
+D043HypertunedGrynewaht	8367	Thermobaric Charge	31	124	0	0	0	90	0	0	31	0	0	0	0	24.77
+D043SerCharibert	4146	Heavensflame	116	10	1	0	397	1	1	46	0	0	0	0	0	0.15
+D050ForgivenPrejudice	16815	Punitive Light	13	52	0	0	0	52	0	0	13	0	0	0	0	17.50
+D051DemonTome	3961	Words of Winter	19	76	0	0	0	76	0	0	19	0	0	0	0	9.79
+D051MagnaRoader	8184	Wild Speed	0	0	0	0	0	0	0	0	0	0	0	320	1	0.00
+D052Deceiver	36367	Surge	17	38	30	0	0	16	16	0	7	30	0	0	0	4.40
+D052Deceiver	39736	Surge	17	30	38	0	0	30	0	0	10	30	0	0	0	4.15
+D052Rhitahtyn	25685	Tartarean Impact	84	336	0	0	0	4	0	0	84	0	0	0	0	77.11
+D052SubjectNumberXXIV	33466	Sparking Current	0	0	0	0	0	0	0	0	0	0	0	164	14	0.00
+D053Amon	25690	Thundaga Forte	37	148	0	0	0	137	0	0	37	0	0	0	0	20.56
+D053EverlivingBibliotaph	3531	Abyssal Charge	35	12	0	1	126	1	1	44	0	0	0	0	0	0.54
+D053Inferno	7979	Rahu Comet	21	84	0	0	0	68	0	0	21	0	0	0	0	15.77
+D053Inferno	8328	Rahu Comet	15	60	0	0	0	52	0	0	15	56	0	0	0	10.79
+D054ForgivenRevelry	16251	Light Shot	148	76	0	0	358	2	2	48	2	0	0	0	0	17.45
+D055ForgivenObscenity	15655	Vena Amoris	0	0	0	0	0	0	0	0	0	0	0	144	5	0.00
+D061FirstBeast	15562	the Falling Sky	2	0	0	0	6	0	0	0	0	0	0	0	0	0.00
+D061FirstBeast	17108	Cosmic Kiss	3	12	0	0	0	6	0	0	3	0	0	0	0	2.15
+D062Amalgam	36336	Voltburst	36	1	0	0	137	1	1	0	0	0	0	0	0	0.66
+D063Eliminator	36794	Impact	3	12	0	0	0	12	0	0	3	7	0	0	0	0.30
+D063Therion	15578	Therion Charge	2	8	0	0	0	8	0	0	2	0	0	0	0	1.28
+D071Barreltender	37390	Barrel Breaker	2	8	0	0	0	8	0	0	2	5	0	0	0	0.87
+D073GreatestSerpentOfTural	36745	Greatest Labyrinth	2	8	0	0	0	8	0	0	2	8	0	0	0	1.84
+D073GreatestSerpentOfTural	36756	Greatest Flood	1	4	0	0	0	4	0	0	1	2	0	0	0	0.42
+D074Aiatar	28658	Burst	100	9	0	0	371	9	0	0	0	0	0	0	0	2.23
+D080FlawlessNaga	4555	Furore	2	8	0	0	0	8	0	0	2	0	0	0	0	1.51
+D082Minotaur	3972	Disorienting Groan	1	4	0	0	0	4	0	0	1	4	0	0	0	0.24
+D092OverseerKanilokka	40640	Free Spirits	6	24	0	0	0	24	0	0	6	0	0	0	0	5.52
+D092OverseerKanilokka	40646	Necrohazard	3	12	0	0	0	10	10	0	3	0	0	0	0	17.43
+D093Lunipyati	40610	Beastly Roar	3	11	0	0	0	9	0	0	3	0	0	0	0	3.33
+D102Koshchei	28731	Typhoon	0	0	0	0	0	0	0	0	0	0	0	1178	1	0.00
+D111AllSeeingEye	45569	Eyes on Me	4	16	0	0	0	16	0	0	4	0	0	0	0	2.48
+D111ChirurgeonGeneral	43797	Sensory Deprivation	3	12	0	0	0	12	0	0	3	0	0	0	0	0.17
+D111ChirurgeonGeneral	43807	Pungent Aerosol	4	16	0	0	0	12	8	0	4	13	0	0	0	0.46
+D112GalateaMagna	31390	Soul Nebula	2	8	0	0	0	8	0	0	2	0	0	0	0	2.27
+D112Taulurd	45571	Double Smash	1	1	0	0	3	1	0	0	0	0	0	0	0	0.11
+D113Cagnazzo	31122	Body Slam	1	4	0	0	0	2	2	0	1	4	0	0	0	0.26
+D113ImmortalRemains	43819	Impression	2	8	0	0	0	7	3	0	2	7	0	0	0	0.02
+D121Achamoth	5576	Dissipate	0	0	0	0	0	0	0	0	0	0	0	4	1	0.00
+D123ThundergustGriffin	47022	Electrifying Flight	14	56	0	0	0	51	18	0	14	39	0	0	0	5.77
+D132Chort	48878	Bodyweight Exorcism	20	80	0	0	0	77	49	0	20	68	0	0	0	4.27
+D132Poqhiraj	5823	Gallop	4	8	0	0	8	5	0	3	1	7	0	0	0	1.16
+D133Durante	34994	Duplicitous Battery	0	0	0	0	0	0	0	0	0	0	0	128	1	0.00
+D142MagitekVanguardF1	28779	Thermobaric Charge	13	52	0	0	0	50	0	0	13	0	0	0	0	8.89
+D143Livia	29163	Roundhouse	9	4	0	0	17	3	3	0	1	0	0	0	0	0.66
+D143Livia	29352	Artificial Plasma	8	32	0	0	0	32	0	0	8	0	0	0	0	2.25
+D143Livia	29356	Thermobaric Charge	32	128	0	0	0	78	0	0	32	0	0	0	0	6.25
+D163Strix	6486	On the Properties of Quakes	1	3	1	0	0	1	1	0	1	0	0	0	0	0.66
+D213Narasimha	1098	Spirits Without	1	1	0	0	2	1	0	0	0	0	0	0	0	0.14
+D250Gowrow	2225	Strident Scream	1	3	0	0	1	3	0	0	1	0	0	0	0	0.17
+D312Boogyman	3179	Spontaneous Combustion	1	4	0	0	0	4	0	0	1	0	0	0	0	0.83
+D90ForestBat	40668	Sweeping Gouge	2	1	0	0	5	1	1	0	0	0	0	0	0	0.43
+DO12TheGovernor	8028	Bloodburst	52	208	0	0	0	208	0	0	52	0	0	0	0	44.18
+Dikaiosyne	16132	Brand of Sin	2	2	0	0	0	2	2	0	0	2	0	0	0	0.27
+Dikaiosyne	16133	Might Makes Right	2	2	0	0	0	2	0	0	0	0	0	0	0	0.12
+E03Leviathan	16339	Tidal Wave	8	63	0	0	0	62	0	0	8	52	0	0	0	11.86
+E04Titan	16621	Explosion	106	34	2	0	768	1	1	125	0	0	0	0	0	14.84
+E04Titan	16630	Geocrush	24	185	0	0	0	172	86	0	24	134	0	0	0	38.31
+E04Titan	16820	Aftershock	300	11	3	0	2250	1	1	628	0	0	0	0	0	6.20
+E05Ramuh	19347	Deadly Discharge	9	71	0	0	0	44	44	0	9	0	0	0	0	47.55
+Ex3Sphene	30354	World Shatter	1	6	0	0	0	6	0	0	1	0	0	0	0	0.42
+Ex3Sphene	40978	Retribute	0	0	0	0	0	0	0	0	0	0	0	97	1	0.00
+Ex3Sphene	40984	Divide and Conquer	0	0	0	0	0	0	0	0	0	0	0	96	1	0.00
+Ex3Sphene	40985	Virtual Shift	14	112	0	0	0	112	0	0	14	0	0	0	0	31.10
+Ex3Sphene	40986	Virtual Shift	12	92	0	0	0	92	0	0	12	0	0	0	0	15.87
+Ex3Sphene	40988	World Shatter	15	92	0	0	0	92	0	0	15	0	0	0	0	15.74
+Ex3Sphene	41007	Meteor Impact	0	0	0	0	0	0	0	0	0	0	0	82	13	0.00
+Ex3Sphene	41009	Big Burst	0	0	0	0	0	0	0	0	0	0	0	50	42	0.00
+Ex3Sphene	41038	Royal Domain	12	88	0	0	0	88	0	0	12	0	0	0	0	18.72
+Ex3Sphene	41039	Radical Shift	2	13	0	0	0	13	0	0	2	0	0	0	0	1.13
+FallenKuribu	8635	Cure IV	2	2	0	0	0	2	0	0	0	0	0	0	0	0.52
+InfernalShadow	36130	Infernal Howl	1	1	0	0	0	1	0	0	0	0	0	0	0	0.05
+Kyklops	19294	Terrible Blade	0	0	0	0	0	0	0	0	0	0	0	45	1	0.00
+LeannanSith	18209	Ireful Wind	1	4	0	0	0	4	0	0	1	4	0	0	0	0.28
+MotherPorxie	20020	Explosion	2	8	0	0	0	8	0	0	2	0	0	0	0	0.43
+MotherPorxie	22806	Meat Mallet	2	8	0	0	0	8	8	0	2	0	0	0	0	0.21
+MotherPorxie	22809	Huff and Puff	2	8	0	0	0	8	0	0	2	8	0	0	0	0.30
+MotherPorxie	22821	To a Crisp	0	0	0	0	0	0	0	0	0	0	0	2	1	0.00
+O2NCatastrophe	9381	Main Quake	0	0	0	0	0	0	0	0	0	0	0	12	3	0.00
+O2NCatastrophe	9493	Earthquake	0	0	0	0	0	0	0	0	0	0	0	4	4	0.00
+O3NHalicarnassus	9325	the Game	4	5	27	0	0	1	0	0	0	0	0	0	0	2.15
+O3NHalicarnassus	9328	Sword Dance	24	1	1	0	164	1	1	0	0	1	0	0	0	0.16
+O4NExdeath	9400	Vacuum Wave	3	14	7	0	0	14	0	0	2	11	0	0	0	2.57
+O4NExdeath	9407	Fire III	6	48	0	0	0	48	0	0	6	0	0	0	0	1.73
+O4NExdeath	9408	Blizzard III	7	56	0	0	0	56	0	0	7	0	0	0	0	4.63
+O4NExdeath	9416	Black Hole	7	52	0	0	0	52	0	0	7	0	0	0	0	10.76
+O5NPhantomTrain	10410	Saintly Beam	0	0	0	0	0	0	0	0	0	0	0	18	1	0.00
+O5NPhantomTrain	10415	Head On	3	23	0	0	1	10	0	0	3	22	0	0	0	3.08
+O5NPhantomTrain	10426	Diabolic Light	6	44	2	0	2	42	0	0	6	0	0	0	0	2.58
+O6NChadarnook	10257	Earthquake	0	0	0	0	0	0	0	0	0	0	0	3	2	0.00
+O7NGuardian	10086	Shockwave	5	40	0	0	0	40	0	0	5	35	0	0	0	3.83
+O7NGuardian	10087	Aura Cannon	3	2	0	0	18	2	0	0	0	0	0	0	0	0.12
+O7NGuardian	10688	Magic Burst	2	3	1	0	6	3	0	1	0	3	0	0	0	0.74
+Omega	13830	Rush	0	0	0	0	0	0	0	0	0	0	0	23	1	0.00
+OmegaM	13062	Superliminal Steel	9	2	2	0	65	1	1	33	0	0	0	0	0	0.81
+OmegaM	13065	Floodlight	40	2	1	0	290	1	1	11	0	0	0	0	0	1.32
+P1NErichthonios	26096	Hot Spell	10	17	0	0	63	7	0	28	0	0	0	0	0	1.41
+P1NErichthonios	26097	Cold Spell	10	23	0	0	57	14	0	29	0	0	0	0	0	2.11
+P1NErichthonios	27845	Hot Spell	23	40	0	0	144	19	0	74	2	0	0	0	0	2.08
+P1NErichthonios	27846	Cold Spell	17	40	0	0	96	19	0	52	3	0	0	0	0	1.14
+P2NHippokampos	26631	Shockwave	2	16	0	0	0	9	9	0	2	8	0	0	0	0.16
+P4NHesperos	27194	Well Mekhane	15	118	0	0	0	112	72	0	15	99	0	0	0	3.98
+P4NHesperos	27195	Levinstrike Mekhane	15	119	0	0	0	83	0	0	15	0	0	0	0	30.31
+P4NHesperos	27204	Burst	8	14	0	0	46	1	1	27	0	0	0	0	0	0.31
+P4NHesperos	28082	Shifting Strike	9	65	0	0	0	55	26	0	9	57	0	0	0	7.17
+Peacekeeper	25931	Eclipsing Exhaust	1	4	0	0	0	4	0	0	1	1	0	0	0	0.31
+Peacekeeper	28352	Small-bore Laser	28	1	0	0	101	1	1	13	0	0	0	0	0	0.79
+Peacekeeper	28360	Electromagnetic Repellant	2	1	0	0	6	1	0	0	0	0	0	0	0	0.24
+RM01NBlackCat	37662	Shockwave	1	8	0	0	0	8	0	0	1	6	0	0	0	0.75
+RM01NBlackCat	38053	Mouser	0	0	0	0	0	0	0	0	0	0	0	19	1	0.00
+RM02NHoneyBLovely	37240	Fracture	12	14	0	0	82	1	0	48	0	0	0	0	0	0.63
+RM05NDancingGreen	39900	Let's Dance!	0	0	0	0	0	0	0	0	0	0	0	16	1	0.00
+RM07NBruteAbombinator	42280	The Unpotted	48	2	2	0	328	1	1	50	0	0	0	0	0	0.39
+RM08NHowlingBlade	41844	Shadowchase	10	7	0	0	61	1	1	13	0	0	0	0	0	2.90
+RM08NHowlingBlade	41855	Ravenous Saber	2	16	0	0	0	8	0	0	2	0	0	0	0	2.64
+RM08NHowlingBlade	42819	Ravenous Saber	2	16	0	0	0	8	0	0	2	0	0	0	0	0.03
+RM08NHowlingBlade	42820	Ravenous Saber	2	16	0	0	0	8	0	0	2	0	0	0	0	0.23
+RM08NHowlingBlade	42821	Ravenous Saber	2	16	0	0	0	8	0	0	2	0	0	0	0	0.49
+RM08NHowlingBlade	43315	Towerfall	18	13	1	0	91	1	1	31	0	0	0	0	0	3.81
+RM08NHowlingBlade	43516	Ravenous Saber	2	16	0	0	0	8	0	0	2	0	0	0	0	0.05
+RM09VampFatale	45880	Coffinfiller	10	1	1	0	69	1	1	14	0	0	0	0	0	0.00
+RM09VampFatale	45907	Half Moon	2	3	1	0	11	1	1	1	0	0	0	0	0	0.80
+RM10TheXtremes	46476	Hot Aerial	12	25	0	0	68	2	2	12	1	0	0	0	0	0.55
+RM10TheXtremes	46481	Sick Swell	3	23	0	0	0	22	15	0	3	21	0	0	0	0.98
+RM10TheXtremes	46499	Xtreme Spectacular	1	8	0	0	0	5	5	0	1	0	0	0	0	1.40
+RM11TheTyrant	46006	Crown of Arcadia	6	47	0	0	0	47	0	0	6	0	0	0	0	12.62
+RM11TheTyrant	46034	Dance of Domination	3	24	0	0	0	24	0	0	3	0	0	0	0	0.51
+RM11TheTyrant	46041	Powerful Gust	48	1	0	0	362	1	1	14	0	0	0	0	0	0.79
+RM11TheTyrant	46044	One and Only	3	24	0	0	0	24	0	0	3	0	0	0	0	3.00
+RM11TheTyrant	46060	Mammoth Meteor	12	94	0	0	0	64	44	0	12	0	0	0	0	7.64
+RM11TheTyrant	47759	Flatliner	3	24	0	0	0	24	24	0	3	0	0	0	0	5.43
+RM12NTheLindwurm	47547	Serpentine Scourge	10	9	1	0	60	1	1	1	0	0	0	0	0	2.97
+RukshsDheem	13268	Wavebreaker	0	0	0	0	0	0	0	0	0	0	0	56	1	0.00
+Sophrosyne	16998	Scold's Bridle	4	4	0	0	0	4	0	0	0	0	0	0	0	0.55
+T01IfritN	458	Hellfire	1	4	0	0	0	4	0	0	1	0	0	0	0	1.16
+T01Titania	15705	Puck's Rebuke	1	8	0	0	0	8	0	0	1	5	0	0	0	1.98
+T01Valigarmanda	36165	Disaster Zone	6	46	0	0	0	46	0	0	6	0	0	0	0	11.49
+T01Valigarmanda	36167	Disaster Zone	6	45	0	0	0	45	0	0	6	0	0	0	0	11.91
+T01Valigarmanda	36174	Blighted Bolt	34	2	1	0	261	2	0	0	0	0	0	0	0	1.00
+T01Valigarmanda	36187	Ruinfall	6	9	1	0	32	5	0	28	0	0	0	0	0	4.32
+T01Valigarmanda	36189	Ruinfall	6	44	0	0	0	24	0	0	6	28	0	0	0	10.91
+T01Valigarmanda	38545	Ruin Foretold	4	29	0	0	0	29	0	0	4	0	0	0	0	6.51
+T01Valigarmanda	39001	Arcane Lightning	45	7	1	0	337	1	0	27	0	0	0	0	0	0.43
+T02Everkeep	37714	Double-edged Swords	30	5	2	0	168	1	1	19	0	0	0	0	0	3.14
+T02Everkeep	37730	Forged Track	0	0	0	0	0	0	0	0	0	0	0	72	1	0.00
+T02Everkeep	37744	Soul Overflow	5	39	0	0	0	39	0	0	5	39	0	0	0	17.69
+T02Hydaelyn	26055	Highest Holy	0	0	0	0	0	0	0	0	0	0	0	13	1	0.00
+T02Hydaelyn	26060	Hydaelyn's Ray	9	67	0	0	0	58	58	0	9	0	0	0	0	12.09
+T02Innocence	16025	Enthrall	3	8	16	0	0	1	0	0	0	0	0	0	0	2.84
+T02Lakshmi	9349	Divine Denial	5	39	0	0	0	39	16	0	5	36	0	0	0	3.55
+T02Lakshmi	9366	Alluring Embrace	0	0	0	0	0	0	0	0	0	0	0	2	2	0.00
+T03Endsinger	27754	Galaxias	6	48	0	0	0	48	0	0	6	26	0	0	0	11.13
+T03GarudaN	667	Mistral Song	1	2	2	0	0	1	1	0	0	0	0	0	0	0.80
+T03QueenEternal	36610	Downburst	2	15	0	0	0	15	0	0	2	9	0	0	0	1.92
+T03QueenEternal	36612	Powerful Gust	2	16	0	0	0	16	16	0	2	14	0	0	0	2.59
+T03Shinryu	8075	Tidal Wave	1	8	0	0	0	8	0	0	1	6	0	0	0	2.76
+T03Thordan	4201	the Dragon's Gaze	3	2	20	0	0	2	0	0	0	0	0	0	0	0.25
+T04PortaDecumana1	28999	Geocrush	4	16	0	0	0	9	0	0	4	0	0	0	0	2.72
+T04PortaDecumana1	29003	Vulcan Burst	4	16	0	0	0	9	9	0	4	10	0	0	0	2.00
+T04PortaDecumana2	29021	Explosion	36	144	0	0	0	120	0	0	36	0	0	0	0	5.59
+T04Zelenia	43083	Thunder Slash	40	2	0	1	295	1	1	53	0	0	0	2	0	0.65
+T04Zelenia	43095	Perfumed Quietus	5	40	0	0	0	40	0	0	5	0	0	0	0	16.39
+T05Necron	44535	Grand Cross	6	48	0	0	0	48	48	0	6	0	0	0	0	6.99
+T05Rubicante	31946	Inferno Devil	104	3	0	0	811	1	1	14	0	0	0	0	0	1.33
+T05Rubicante	31969	Flamerake	8	3	0	0	57	1	1	2	0	0	0	0	0	1.67
+T05WarriorOfLightP2	20249	Radiant Desperado	0	0	0	0	0	0	0	0	0	0	0	1	2	0.00
+T07Doomtrain	45618	Lightning Express	10	79	0	0	0	58	13	0	10	62	0	0	0	6.32
+T07Doomtrain	45629	Electray	60	16	3	2	429	1	1	117	0	0	0	0	0	5.73
+T07Doomtrain	45635	Thunderous Breath	8	6	58	0	0	1	0	0	0	0	0	0	0	2.99
+T07Doomtrain	45643	Aether Surge	40	5	4	0	280	1	1	64	0	0	0	0	0	1.37
+T08Enuo	49958	Nothingness	205	8	4	0	1573	1	1	22	0	0	0	0	0	5.70
+T08Enuo	49981	Looming Emptiness	5	39	0	0	0	14	0	0	5	0	0	0	0	5.73
+T09DragonsNeck	3125	Fungah	0	0	0	0	0	0	0	0	0	0	0	6	2	0.00
+T11IfritH	1357	Hellfire	2	16	0	0	0	16	0	0	2	0	0	0	0	4.95
+T13TitanH	1052	Burst	63	29	1	1	424	1	1	166	0	0	0	0	0	12.36
+T13TitanH	1365	Geocrush	12	77	0	0	0	49	0	0	9	0	0	0	0	15.91
+T14ThornmarchH	29207	Pom Bog	2	2	0	0	14	2	0	0	0	0	0	0	0	0.11
+T15WhorleaterH	1865	Dreadstorm	1	3	0	0	5	2	2	0	0	0	0	0	0	0.20
+T15WhorleaterH	1877	Dread Tide	0	0	0	0	0	0	0	0	0	0	0	4	4	0.00

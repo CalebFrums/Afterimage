@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:APPDATA 'XIVLauncher\addon\Hooks\dev'
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Invoke-WebRequest https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile dalamud.zip
+          Expand-Archive dalamud.zip -DestinationPath $dest -Force
+
+      - name: Download VBM
+        shell: pwsh
+        run: |
+          $vbm = (Invoke-RestMethod https://puni.sh/api/repository/veyn) | Where-Object InternalName -eq 'BossMod'
+          Invoke-WebRequest $vbm.DownloadLinkInstall -OutFile vbm.zip
+          Expand-Archive vbm.zip -DestinationPath vbm -Force
+          Write-Host "Building against VBM $($vbm.AssemblyVersion)"
+
+      - name: Build
+        shell: pwsh
+        run: ./build.ps1 -BM "$PWD\vbm" -HK (Join-Path $env:APPDATA 'XIVLauncher\addon\Hooks\dev')
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Afterimage
+          path: Plugin/bin/Release/Afterimage/latest.zip
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" Plugin/bin/Release/Afterimage/latest.zip --title "Afterimage ${{ github.ref_name }}" --generate-notes

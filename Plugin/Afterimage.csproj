@@ -1,0 +1,21 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <!-- Build with build.ps1 in the root folder: it builds the VBM module (Brain) first, which travels inside this plugin -->
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Afterimage</AssemblyName>
+    <RootNamespace>Afterimage</RootNamespace>
+    <BrainDll>..\Brain\Module\bin\Release\net10.0-windows\BossMod.Afterimage.dll</BrainDll>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="..\images\icon.png" CopyToOutputDirectory="PreserveNewest" Link="images\icon.png" />
+    <Content Include="$(BrainDll)" CopyToOutputDirectory="PreserveNewest" Link="vbm\BossMod.Afterimage.dll" />
+    <Content Include="..\LICENSE;..\THIRD-PARTY.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\licenses\cactbot.txt" CopyToOutputDirectory="PreserveNewest" Link="licenses\cactbot.txt" />
+  </ItemGroup>
+  <Target Name="NeedBrain" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(BrainDll)')" Text="The VBM module is not built yet. Run build.ps1 in the root folder." />
+  </Target>
+</Project>

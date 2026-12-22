@@ -1,6 +1,6 @@
-<img src="images/icon.png" width="128" align="right" alt="Afterimage icon">
+<p align="center"><img src="images/icon.png" width="160" alt="Afterimage icon"></p>
 
-# Afterimage
+<h1 align="center">Afterimage</h1>
 
 A Dalamud plugin for FINAL FANTASY XIV that remembers every boss pull and uses it on the next one: a combat radar and boss memory for [VBM (Boss Mod)](https://github.com/awgil/ffxiv_bossmod).
 

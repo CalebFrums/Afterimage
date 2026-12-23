@@ -108,8 +108,13 @@ public static class RadarFeed
     public static int Failures => _broken.Count;            // testers
     public static IEnumerable<string> Broken => _broken;
     public static readonly long[] Spent = new long[6];      // testers: ticks of the last answer: drawing, danger map, way out, people, words, the rest
-    private static long _mark;
-    private static void Lap(int what) { var t = System.Diagnostics.Stopwatch.GetTimestamp(); Spent[what] += t - _mark; _mark = t; }
+    public static readonly long[] Wasted = new long[6];     // testers: and the bytes each of them left for the collector
+    private static long _mark, _bytes;
+    private static void Lap(int what)
+    {
+        var (t, b) = (System.Diagnostics.Stopwatch.GetTimestamp(), GC.GetAllocatedBytesForCurrentThread());
+        (Spent[what], Wasted[what], _mark, _bytes) = (Spent[what] + t - _mark, Wasted[what] + b - _bytes, t, b);
+    }
 
     // [0] int 1            the version of this layout
     // [1] float[]          centre x, z, radius, camera (radians), seconds into the fight (-1 = not yet), countdown (-1 = none), pulse
@@ -130,6 +135,8 @@ public static class RadarFeed
     // [16] float[]         places to be in, Goals numbers each: what (1 stack, 2 tower, 3 spot, 4 somebody), x, z, radius, seconds (Never = not known), people inside, needed, most, 1 = it wants you, 1 = you are inside
     // [17] float[]         the floor that stays good when the next blow lands: x0, z0, cell, columns, rows, seconds until then, share of the floor, then yalms from the danger (minus = in it), rows of x; empty = most of the floor is
     // [18] float[]         one a person, Deeds.Row numbers each: what they did last and what hit them last (Deeds.cs)
+    private static readonly List<float> _people = [], _deeds = [], _arrows = [], _marks = [];
+    private static readonly List<string> _said = [], _tips = [], _all = [], _next = [];
     private static object[]? Read()
     {
         try
@@ -137,7 +144,8 @@ public static class RadarFeed
             if (Module() is not { } m || m.WorldState.Party.Player() is not { } me)
                 return null;
             Array.Clear(Spent);
-            _mark = System.Diagnostics.Stopwatch.GetTimestamp();
+            Array.Clear(Wasted);
+            (_mark, _bytes) = (System.Diagnostics.Stopwatch.GetTimestamp(), GC.GetAllocatedBytesForCurrentThread());
             var ws = m.WorldState;
             var now = ws.CurrentTime;
             var pulse = Pulse();
@@ -147,14 +155,12 @@ public static class RadarFeed
             Lap(1);
             var goals = Places(m, me, now, heat, ref tris, ref info, ref cols);
             Lap(5);
-            List<float> people = [];
-            List<string> said = [];
-            List<float> deeds = [];
+            // lists that stay: they are copied into the answer, at the size they have then
+            var (people, said, deeds, tips, all, next, arrows, marks) = (_people, _said, _deeds, _tips, _all, _next, _arrows, _marks);
+            people.Clear(); said.Clear(); deeds.Clear(); tips.Clear(); all.Clear(); next.Clear(); arrows.Clear(); marks.Clear();
             Deeds.Ask(ws);
             Everybody(m, me, people, said, deeds);
             Lap(3);
-            List<string> tips = [], all = [], next = [];
-            List<float> arrows = [];
             try
             {
                 foreach (var (text, risk) in m.CalculateHintsForRaidMember(PartyState.PlayerSlot, me))
@@ -165,7 +171,7 @@ public static class RadarFeed
                         all.Add(text);
                 foreach (var (from, to, col) in m.CalculateMovementHintsForRaidMember(PartyState.PlayerSlot, me))
                     if (arrows.Count < 12 * Arrows)
-                        arrows.AddRange([from.X, from.Z, to.X, to.Z, KindOf(col) is Kind.Danger or Kind.Enemy or Kind.Aoe ? 1 : 0]);
+                        arrows.AddRange((ReadOnlySpan<float>)[from.X, from.Z, to.X, to.Z, KindOf(col) is Kind.Danger or Kind.Enemy or Kind.Aoe ? 1 : 0]);
             }
             catch (Exception ex)
             {
@@ -173,13 +179,15 @@ public static class RadarFeed
             }
             Lap(4);
             Ahead(m, next);
-            List<float> marks = [];
             for (var i = 0; i < 8; ++i)
                 if (ws.Waymarks.GetFieldMark(i) is { } w)
-                    marks.AddRange([i, w.X, w.Z, 0]);
+                    marks.AddRange((ReadOnlySpan<float>)[i, w.X, w.Z, 0]);
+            var coming = Coming(me, now);
+            var place = Place(me);
+            Lap(4);
             var stood = m.StateMachine.ActiveState != null ? m.StateMachine.TimeSinceActivation : -1;
             return [1, new float[] { m.Center.X, m.Center.Z, m.Bounds.Radius, ws.Client.CameraAzimuth.Rad, stood, ws.Client.CountdownRemaining ?? -1, pulse },
-                tris, info, cols, heat, people.ToArray(), said.ToArray(), tips.ToArray(), all.ToArray(), arrows.ToArray(), Coming(me, now), way, next.ToArray(), marks.ToArray(), Place(me), goals, stays, deeds.ToArray()];
+                tris, info, cols, heat, people.ToArray(), said.ToArray(), tips.ToArray(), all.ToArray(), arrows.ToArray(), coming, way, next.ToArray(), marks.ToArray(), place, goals, stays, deeds.ToArray()];
         }
         catch (Exception ex)
         {
@@ -215,22 +223,25 @@ public static class RadarFeed
             m.Arena.Begin(default);
             try
             {
-                void Try(string what, Action draw)
-                {
-                    try { draw(); }
-                    catch (Exception ex) { Once(what, ex); }
-                }
-                Try(m.GetType().Name + " ground", () => _back?.Invoke(m, slot, me));
+                // no lambdas, and a name only for what broke: a module of 30 parts left 10 KB an answer behind for those alone
+                try { _back?.Invoke(m, slot, me); }
+                catch (Exception ex) { Once(m.GetType().Name + " ground", ex); }
                 foreach (var c in m.Components)
-                    if (c is LearnedSpots own1)
-                        Try("repairs", own1.Repaired); // its dots reach the window another way
-                    else
-                        Try(c.GetType().Name + " ground", () => c.DrawArenaBackground(slot, me));
+                    try
+                    {
+                        if (c is LearnedSpots own1)
+                            own1.Repaired(); // its dots reach the window another way
+                        else
+                            c.DrawArenaBackground(slot, me);
+                    }
+                    catch (Exception ex) { Once(c is LearnedSpots ? "repairs" : c.GetType().Name + " ground", ex); }
                 front = own.IdxBuffer.Size;
-                Try(m.GetType().Name + " front", () => _front?.Invoke(m, slot, me));
+                try { _front?.Invoke(m, slot, me); }
+                catch (Exception ex) { Once(m.GetType().Name + " front", ex); }
                 foreach (var c in m.Components)
                     if (c is not LearnedSpots)
-                        Try(c.GetType().Name + " front", () => c.DrawArenaForeground(slot, me));
+                        try { c.DrawArenaForeground(slot, me); }
+                        catch (Exception ex) { Once(c.GetType().Name + " front", ex); }
             }
             finally
             {
@@ -247,12 +258,19 @@ public static class RadarFeed
     }
 
     private const int MostTriangles = 6000;
+    private static (float[] Tris, int[] Info, uint[] Cols) _work = (new float[6 * 512], new int[512], new uint[512]);
     private static readonly List<WPos[]> _loops = [];
     private static readonly List<Vector2> _line = [];
     private static unsafe (float[], int[], uint[]) Undo(ImDrawList* dl, int front, Vector2 mid, float by, WPos centre)
     {
         var most = Math.Min(MostTriangles, dl->IdxBuffer.Size / 3);
-        var (tris, info, cols, n) = (new float[6 * most], new int[most], new uint[most], 0);
+        // worked out in arrays that stay: the list holds thousands of triangles (letters, lines), the answer a few dozen of them
+        if (_work.Info.Length < most)
+        {
+            var room = Math.Min(MostTriangles, Math.Max(most, 2 * _work.Info.Length));
+            _work = (new float[6 * room], new int[room], new uint[room]);
+        }
+        var (tris, info, cols, n) = (_work.Tris, _work.Info, _work.Cols, 0);
         var (lastCol, lastKind) = (0u, Kind.Other);
         _loops.Clear();
         _line.Clear();
@@ -315,7 +333,7 @@ public static class RadarFeed
                 cols[n++] = a.Col;
             }
         }
-        return n == most ? (tris, info, cols) : (tris[..(6 * n)], info[..n], cols[..n]);
+        return (tris[..(6 * n)], info[..n], cols[..n]);
     }
 
     // the colours can be chosen in VBM's settings, so ask for them instead of knowing them
@@ -371,6 +389,31 @@ public static class RadarFeed
         _floorOf = b;
     }
 
+    // Most of VBM's zones (an AOE of a GenericAOEs part) build their shape anew for every question they are asked: 220 bytes each, 200
+    // questions a zone, 15 times a second, which was most of what an answer left behind for the collector. Here the shape is built once a
+    // zone. That leans on how VBM is made inside, so two of its answers are compared with VBM's own first, and where they differ, or VBM
+    // is made differently one day, VBM's own way is used
+    [System.Runtime.CompilerServices.UnsafeAccessor(System.Runtime.CompilerServices.UnsafeAccessorKind.Field, Name = "SdfCont")]
+    private static extern ref DistFn Cont(ref Sdf s);
+    private static bool _once = true;
+    public static bool Slow;                // testers: VBM's own way always
+    public static int Built, Plain;         // testers: zones asked the one way and the other
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static Func<WVec, Vector<float>>? BuiltOnce(Sdf sdf, WVec here, WVec there)
+    {
+        if (sdf.Type != Sdf.SdfType.Continuous || Cont(ref sdf).Call is not { Target: Components.GenericAOEs.AOEInstance aoe })
+            return null;
+        try
+        {
+            var fn = aoe.Shape.Distance(aoe.Origin, aoe.Rotation).Inverted(aoe.Inverted).Call;   // what its Distance does at every question
+            return fn != null && fn(here) == sdf.Distance(here) && fn(there) == sdf.Distance(there) ? fn : null;
+        }
+        catch
+        {
+            return null;    // this zone's own trouble: asked VBM's way, it is reported there
+        }
+    }
+
     // seconds until zones there go off; places outside the arena count as deadly now
     private static float[] Heat(BossModule m, DateTime now, Actor me, out float[] way, out float[] stays)
     {
@@ -409,9 +452,23 @@ public static class RadarFeed
                 any = true;
                 var when = new Vector<float>(secs);
                 var first = blow <= 12 ? secs <= blow + 0.7f : secs <= 0.01f;
+                Func<WVec, Vector<float>>? once = null;
+                if (_once && !Slow)
+                    try
+                    {
+                        var mid = (Cells / 2 * Cells + Cells / 2) / lanes * lanes;
+                        once = BuiltOnce(sdf, new WVec(new Vector<float>(_xs, mid), new Vector<float>(_zs, mid)), new WVec(new Vector<float>(_xs, 0), new Vector<float>(_zs, 0)));
+                    }
+                    catch (Exception ex)
+                    {
+                        _once = false;      // VBM is made differently inside now: its own way from here on
+                        Once("building a zone's shape once", ex);
+                    }
+                if (once != null) ++Built; else ++Plain;
                 for (var i = 0; i < room; i += lanes)
                 {
-                    var d = sdf.Distance(new WVec(new Vector<float>(_xs, i), new Vector<float>(_zs, i)));
+                    var p = new WVec(new Vector<float>(_xs, i), new Vector<float>(_zs, i));
+                    var d = once != null ? once(p) : sdf.Distance(p);
                     var was = new Vector<float>(_secs, i);
                     Vector.ConditionalSelect(Vector.LessThan(d, Vector<float>.Zero), Vector.Min(was, when), was).CopyTo(_secs, i);
                     if (first)
@@ -592,14 +649,14 @@ public static class RadarFeed
                         when = around;
                 }
                 var row = res.Count / Goals;
-                res.AddRange([what, mid.X, mid.Z, far, when, inside, need, most, wants ? 1 : 0, you ? 1 : 0]);
+                res.AddRange((ReadOnlySpan<float>)[what, mid.X, mid.Z, far, when, inside, need, most, wants ? 1 : 0, you ? 1 : 0]);
                 var key = ((int)MathF.Round((mid.X - m.Center.X) * 20), (int)MathF.Round((mid.Z - m.Center.Z) * 20), (int)MathF.Round(far * 20) * 1000 + loop.Length, (int)MathF.Round((loop[0] - mid).ToAngle().Rad * 50) + (int)(hole * 20) * 1000);
                 if (!_cut.TryGetValue(key, out var parts) && !_cutNext.TryGetValue(key, out parts))
                     parts = hole > 0 ? m.Bounds.ClipAndTriangulateDonut(mid - m.Center, hole, far) : m.Bounds.ClipAndTriangulate(loop.Select(p => p - m.Center));
                 _cutNext[key] = parts;
                 foreach (var t in parts)
                 {
-                    more.AddRange([m.Center.X + t.A.X, m.Center.Z + t.A.Z, m.Center.X + t.B.X, m.Center.Z + t.B.Z, m.Center.X + t.C.X, m.Center.Z + t.C.Z]);
+                    more.AddRange((ReadOnlySpan<float>)[m.Center.X + t.A.X, m.Center.Z + t.A.Z, m.Center.X + t.B.X, m.Center.Z + t.B.Z, m.Center.X + t.C.X, m.Center.Z + t.C.Z]);
                     of.Add((int)Kind.Go | row << 16);
                 }
             }
@@ -704,7 +761,7 @@ public static class RadarFeed
             if (a.InstanceID == focus) who |= Is.Focus;
             if (a.InCombat) who |= Is.Fighting;
             if (ci != null) who |= Is.Casting;
-            to.AddRange([a.Position.X, a.Position.Z, a.Rotation.Rad, (int)a.Class, a.HPMP.MaxHP > 0 ? Math.Clamp(a.HPMP.CurHP / (float)a.HPMP.MaxHP, 0, 1) : 1, (int)who, a.HitboxRadius,
+            to.AddRange((ReadOnlySpan<float>)[a.Position.X, a.Position.Z, a.Rotation.Rad, (int)a.Class, a.HPMP.MaxHP > 0 ? Math.Clamp(a.HPMP.CurHP / (float)a.HPMP.MaxHP, 0, 1) : 1, (int)who, a.HitboxRadius,
                 ci?.NPCRemainingTime ?? 0, ci?.NPCTotalTime ?? 0, slot, (int)mark, a.InstanceID % 1000003, ws.Party.FindSlot(a.TargetID)]);
             said.Add(text);
             Deeds.Add(a, ws.CurrentTime, deeds);
@@ -768,7 +825,7 @@ public static class RadarFeed
                     return;
                 }
             if (res.Count < 12 * Calls)
-                res.AddRange([what, secs, mine ? 1 : 0]);
+                res.AddRange((ReadOnlySpan<float>)[what, secs, mine ? 1 : 0]);
         }
         foreach (var p in h.PredictedDamage)
             if (p.Type != AIHints.PredictedDamageType.None && p.Players.Any())

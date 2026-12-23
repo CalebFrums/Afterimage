@@ -292,19 +292,25 @@ public sealed partial class View(Sight sight)
     private void Tip(string text)
     {
         ImGui.BeginTooltip();
-        var size = 15 * _k;
-        var dl = ImGui.GetWindowDrawList();
-        var at = ImGui.GetCursorScreenPos();
-        float w = 0, y = 0;
-        foreach (var raw in text.Split('\n'))
-            foreach (var line in Wrap(raw, 15, 420 * _k))
-            {
-                dl.AddText(_f.For(line, false), size, at + new Vector2(0, y), Col(_c.Ink), line);
-                w = MathF.Max(w, _f.Width(line, size));
-                y += size * 1.35f;
-            }
-        ImGui.Dummy(new(w + 2, y));
-        ImGui.EndTooltip();
+        try
+        {
+            var size = 15 * _k;
+            var dl = ImGui.GetWindowDrawList();
+            var at = ImGui.GetCursorScreenPos();
+            float w = 0, y = 0;
+            foreach (var raw in text.Split('\n'))
+                foreach (var line in Wrap(raw, 15, 420 * _k))
+                {
+                    dl.AddText(_f.For(line, false), size, at + new Vector2(0, y), Col(_c.Ink), line);
+                    w = MathF.Max(w, _f.Width(line, size));
+                    y += size * 1.35f;
+                }
+            ImGui.Dummy(new(w + 2, y));
+        }
+        finally
+        {
+            ImGui.EndTooltip();     // a tooltip left open would break every window drawn after this one
+        }
     }
 
     private readonly Dictionary<(string, int, int), List<string>> _wrapped = [];

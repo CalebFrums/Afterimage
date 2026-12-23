@@ -46,11 +46,11 @@ public static class Deeds
     {
         if (!_last.TryGetValue(a.InstanceID, out var l))
         {
-            to.AddRange([Long, 0, 0, Long, 0]);
+            to.AddRange((ReadOnlySpan<float>)[Long, 0, 0, Long, 0]);
             return;
         }
         float Ago(DateTime at) => at == default ? Long : (float)Math.Clamp((now - at).TotalSeconds, 0, Long);
-        to.AddRange([Ago(l.At), l.Kind, l.Action, Ago(l.HurtAt), l.Hurt]);
+        to.AddRange((ReadOnlySpan<float>)[Ago(l.At), l.Kind, l.Action, Ago(l.HurtAt), l.Hurt]);
     }
 
     private static void On(Actor a, ActorCastEvent ev)

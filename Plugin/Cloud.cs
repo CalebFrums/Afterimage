@@ -314,7 +314,9 @@ public sealed unsafe class Still
     public void Keep(ImDrawListPtr dl, int v0, int i0, Vector2 at)
     {
         (At, _nv, _ni) = (at, dl.VtxBuffer.Size - v0, dl.IdxBuffer.Size - i0);
-        if (_nv <= 0 || _nv > 60000)
+        // past 65535 points ImGui starts counting them from 0 again. When that happened in the middle of this figure, its numbers are
+        // counted from two places: it cannot be kept, and is drawn anew the next time (a big raid with everybody on the floor gets there)
+        if (_nv <= 0 || _nv > 60000 || dl.Handle->VtxCurrentIdx < (uint)_nv)
         {
             _nv = 0;
             return;

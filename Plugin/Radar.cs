@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Globalization;
 using System.Numerics;
 
@@ -216,7 +217,16 @@ public sealed class Radar
             var (di, dj) = (Math.Clamp(2 * ci - i, 0, w - 1), Math.Clamp(2 * cj - j, 0, h - 1));
             return 2 * v - f[7 + dj * w + di];
         }
-        List<float> tris = new(1024), rim = new(512);
+        // the same floor as at the last reading (it changes when the zones do, not 15 times a second): the same triangles. All but the
+        // seconds and the share (numbers 5 and 6) must be the same to the last bit
+        var now = MemoryMarshal.AsBytes(f.AsSpan());
+        var was = MemoryMarshal.AsBytes(_field.AsSpan());
+        if (now.Length == was.Length && now[..20].SequenceEqual(was[..20]) && now[28..].SequenceEqual(was[28..]))
+        {
+            (Good, GoodRim) = (_good, _goodRim);
+            return;
+        }
+        (_tris, _rims) = (0, 0);
         Span<Vector2> poly = stackalloc Vector2[8];
         Span<float> v = stackalloc float[4];
         Span<Vector2> c = stackalloc Vector2[4];
@@ -228,7 +238,7 @@ public sealed class Radar
                 if (run == int.MinValue)
                     return;
                 var (l, r, t, b) = (x0 + run * cell, x0 + end * cell, z0 + j * cell, z0 + (j + 1) * cell);
-                tris.AddRange([l, t, r, t, r, b, l, t, r, b, l, b]);
+                Put(ref _tri, ref _tris, [l, t, r, t, r, b, l, t, r, b, l, b]);
                 run = int.MinValue;
             }
             for (var i = -1; i < w; ++i)
@@ -261,24 +271,46 @@ public sealed class Radar
                         left = cut;
                     else if (left is { } l0)
                     {
-                        rim.AddRange([l0.X, l0.Y, cut.X, cut.Y]);
+                        Put(ref _rim, ref _rims, [l0.X, l0.Y, cut.X, cut.Y]);
                         left = null;
                     }
                     else
                         came = cut;
                 }
                 if (left is { } l1 && came is { } c1)
-                    rim.AddRange([l1.X, l1.Y, c1.X, c1.Y]);
+                    Put(ref _rim, ref _rims, [l1.X, l1.Y, c1.X, c1.Y]);
                 for (var k = 2; k < n; ++k)
-                    tris.AddRange([poly[0].X, poly[0].Y, poly[k - 1].X, poly[k - 1].Y, poly[k].X, poly[k].Y]);
+                    Put(ref _tri, ref _tris, [poly[0].X, poly[0].Y, poly[k - 1].X, poly[k - 1].Y, poly[k].X, poly[k].Y]);
             }
             Flush(w);
         }
-        (Good, GoodRim) = ([.. tris], [.. rim]);
+        (Good, GoodRim) = (_good, _goodRim) = (_tri.AsSpan(0, _tris).ToArray(), _rim.AsSpan(0, _rims).ToArray());
+        if (_field.Length != f.Length)
+            _field = new float[f.Length];
+        f.CopyTo(_field, 0);
+    }
+
+    // What a reading is worked out in: arrays that stay, so that a reading leaves little behind for the collector (it was 23-45 KB each,
+    // 15 times a second, with blocks of over 85 KB among them). One reader at a time: the window reads while it draws, and the preview
+    // and the checks read on one thread too
+    private static float[] _tri = new float[4096], _rim = new float[1024], _field = [], _good = [], _goodRim = [];
+    private static int _tris, _rims;
+    private static void Put(ref float[] to, ref int n, ReadOnlySpan<float> more)
+    {
+        if (n + more.Length > to.Length)
+            Array.Resize(ref to, Math.Max(2 * to.Length, n + more.Length));
+        more.CopyTo(to.AsSpan(n));
+        n += more.Length;
     }
 
     // an edge that only one triangle has is the rim of its zone
+    private struct Found
+    {
+        public long A, B;
+        public int At, Times;   // At = three times its triangle, plus which of its sides
+    }
     private static int[] _slot = [];
+    private static Found[] _found = new Found[256];
     [MethodImpl(Warm.Hot)]
     private void Outline()
     {
@@ -294,7 +326,9 @@ public sealed class Radar
         if (_slot.Length < size)
             _slot = new int[size];
         Array.Clear(_slot, 0, size);
-        var found = new List<(long A, long B, int Of, int Times, float Ax, float Az, float Bx, float Bz)>(3 * n);
+        if (_found.Length < 3 * n)
+            _found = new Found[Math.Max(3 * n, 2 * _found.Length)];
+        var (found, count) = (_found, 0);
         long Key(float x, float z) => (long)MathF.Round((x - Cx) * 16) << 32 ^ (uint)(int)MathF.Round((z - Cz) * 16);
         for (var i = 0; i < Zones.Length; ++i)
         {
@@ -309,19 +343,28 @@ public sealed class Radar
                 if (a > b)
                     (a, b) = (b, a);
                 var h = (int)((ulong)((a * 31 + b) * 0x5851F42D4C957F2D) >> 40) & size - 1;
-                while (_slot[h] != 0 && (found[_slot[h] - 1].A != a || found[_slot[h] - 1].B != b || Zones[found[_slot[h] - 1].Of].Kind != Zones[i].Kind))
+                while (_slot[h] != 0 && (found[_slot[h] - 1].A != a || found[_slot[h] - 1].B != b || Zones[found[_slot[h] - 1].At / 3].Kind != Zones[i].Kind))
                     h = h + 1 & size - 1;
                 if (_slot[h] == 0)
                 {
-                    found.Add((a, b, i, 1, Tris[o], Tris[o + 1], Tris[q], Tris[q + 1]));
-                    _slot[h] = found.Count;
+                    found[count++] = new() { A = a, B = b, At = 3 * i + e, Times = 1 };
+                    _slot[h] = count;
                 }
                 else
-                    found[_slot[h] - 1] = found[_slot[h] - 1] with { Times = 2 };
+                    found[_slot[h] - 1].Times = 2;
             }
         }
-        foreach (var f in found)
-            if (f.Times == 1)
-                Edges.Add(new(f.Ax, f.Az, f.Bx, f.Bz, f.Of));
+        var lone = 0;
+        for (var k = 0; k < count; ++k)
+            lone += found[k].Times == 1 ? 1 : 0;
+        Edges = new(lone);
+        for (var k = 0; k < count; ++k)
+        {
+            if (found[k].Times != 1)
+                continue;
+            var (i, e) = (found[k].At / 3, found[k].At % 3);
+            var (o, q) = (6 * i + 2 * e, 6 * i + 2 * ((e + 1) % 3));
+            Edges.Add(new(Tris[o], Tris[o + 1], Tris[q], Tris[q + 1], i));
+        }
     }
 }

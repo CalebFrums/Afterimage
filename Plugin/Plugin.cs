@@ -135,7 +135,7 @@ public sealed class Plugin : IDalamudPlugin
         if (Settings.OpenAfterPull || Settings.Radar)
             Framework.Update += OnUpdate;
         if (!Settings.Radar || !Settings.RadarLocked)
-            _radar.IsOpen = !Settings.RadarLocked; // free = always there, so it can be put in its place
+            _radar.IsOpen = Settings.Radar && !Settings.RadarLocked; // free = always there, so it can be put in its place; switched off = gone
     }
 
     private void OnUpdate(IFramework _)

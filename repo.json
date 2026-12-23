@@ -3,7 +3,7 @@
     "Author": "CalebFrums",
     "Name": "Afterimage",
     "InternalName": "Afterimage",
-    "AssemblyVersion": "0.2.1.0",
+    "AssemblyVersion": "0.2.2.0",
     "Punchline": "Boss memory and a combat radar for VBM.",
     "Description": "Remembers every boss pull and uses it on the next one. Shows what lands next and how hard it hits, marks danger zones VBM misses once earlier pulls have proven them, and draws the fight on a radar of its own. Works on top of VBM (Boss Mod), whose own modules do the pressing. Open Settings in its window once and press Install to put its module into VBM's folder. /afterimage opens the window.",
     "ApplicableVersion": "any",
@@ -24,7 +24,7 @@
     "DownloadLinkInstall": "https://github.com/CalebFrums/Afterimage/releases/latest/download/latest.zip",
     "DownloadLinkUpdate": "https://github.com/CalebFrums/Afterimage/releases/latest/download/latest.zip",
     "DownloadLinkTesting": "https://github.com/CalebFrums/Afterimage/releases/latest/download/latest.zip",
-    "LastUpdate": 1797984255,
+    "LastUpdate": 1798031169,
     "IconUrl": "https://raw.githubusercontent.com/CalebFrums/Afterimage/main/images/icon.png"
   }
 ]

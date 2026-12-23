@@ -203,6 +203,46 @@ public sealed partial class View
         return _reachIs;
     }
 
+    // who is still on the way here, or fights somewhere else: out there they would be drawn beside the picture, and as giants once they come
+    // near the eye it is seen with. So the floor's rim holds them, on the side they come from. For every direction: how far the floor goes
+    private readonly float[] _rim = new float[64];
+    private Ground? _rimOf;
+    private Vector2 Hold(Vector2 at, float more, out float beyond)
+    {
+        beyond = 0;
+        if (_shown is not { } g)
+            return at;
+        if (!ReferenceEquals(g, _rimOf))
+        {
+            _rimOf = g;
+            Span<float> wide = stackalloc float[64];
+            wide.Clear();
+            foreach (var (line, hole) in g.Floor)
+                if (!hole)
+                    foreach (var v in line)
+                        for (var i = 0; i < 64; ++i)
+                            wide[i] = MathF.Max(wide[i], v.X * MathF.Sin(MathF.Tau * i / 64) + v.Y * MathF.Cos(MathF.Tau * i / 64));
+            for (var i = 0; i < 64; ++i)
+            {
+                _rim[i] = 200;
+                for (var k = -15; k <= 15; ++k)
+                    _rim[i] = MathF.Min(_rim[i], wide[i + k & 63] / MathF.Cos(MathF.Tau * k / 64));
+            }
+        }
+        var d = new Vector2(at.X - g.Cx, g.Cz - at.Y);
+        var far = d.Length();
+        if (far < 0.1f)
+            return at;
+        var turn = (MathF.Atan2(d.X, d.Y) / MathF.Tau * 64 + 64) % 64;
+        var (n, part) = ((int)turn, turn - (int)turn);
+        var most = _rim[n & 63] + (_rim[n + 1 & 63] - _rim[n & 63]) * part + more;
+        if (far <= most)
+            return at;
+        beyond = far - most;
+        d *= most / far;
+        return new(g.Cx + d.X, g.Cz - d.Y);
+    }
+
     private Vector3 On(float x, float z, float y) => new(x - _mid.X, y, -z - _mid.Y);
 
     // which points of the floor lie close to a learned spot, and which turn deadly soon; only when there is news

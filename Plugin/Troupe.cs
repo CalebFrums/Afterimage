@@ -11,7 +11,9 @@ public sealed partial class View
     {
         public Puppet? Body;
         public Radar.Body Now;
-        public Vector2 At;              // in the world: x, z
+        public Vector2 At;              // in the world: x, z. Where they are drawn
+        public Vector2 True;            // where they are: the same, but for those who are not on the floor (Hold)
+        public float Away;              // 1 = not here yet
         public Radar.Deed Deed = Radar.Deed.None;
         public float Turn, Speed, Run, Veer, Cast, Charge, Down, Stride, Wait, Time, Big, Dash, Brace, Tired, Hurt, Pain, Rise;
         public Motions.Move? Do, Next;  // what they do right now, what comes after it
@@ -117,7 +119,7 @@ public sealed partial class View
                         Burst(new(b.X, b.Z), 0.02f * _span, 14, _c.Lost, 0.30f, 0.02f, 0.7f, 0, 0.03f);
                         Drop(b.X, b.Z, b.Ring, 0.8f);
                     }
-                    _players[b.Key] = p = new() { Open = b.Has(Radar.Is.Targetable), At = new(b.X, b.Z), Turn = b.Turn, Time = 3 * Dice.Of(b.Id, 3), Wait = 2.5f * Dice.Of(b.Id, 4), Down = b.Has(Radar.Is.Dead) ? 1 : 0, Look = b.Has(Radar.Is.Foe) ? 0 : _deck[_dealt++ % _deck.Length], Came = _clock };
+                    _players[b.Key] = p = new() { Open = b.Has(Radar.Is.Targetable), True = new(b.X, b.Z), At = Held(b, new(b.X, b.Z), out var out0), Away = out0, Turn = b.Turn, Time = 3 * Dice.Of(b.Id, 3), Wait = 2.5f * Dice.Of(b.Id, 4), Down = b.Has(Radar.Is.Dead) ? 1 : 0, Look = b.Has(Radar.Is.Foe) ? 0 : _deck[_dealt++ % _deck.Length], Came = _clock };
                 }
                 (p.Now, p.Seen, p.Deed) = (b, _clock, r.Deeds[n]);
                 if (b.Has(Radar.Is.Boss) && b.Has(Radar.Is.Targetable))
@@ -150,10 +152,12 @@ public sealed partial class View
                 (p.Job, made) = (b.Job, made + 1);
             }
             var to = new Vector2(b.X, b.Z);
-            var was = p.At;
-            var far = Vector2.Distance(p.At, to);
-            p.At = far > 14 ? to : p.At + (to - p.At) * MathF.Min(1, _dt * 11);
-            var speed = far > 14 || _dt <= 0 ? 0 : Vector2.Distance(p.At, was) / _dt;
+            var was = p.True;
+            var far = Vector2.Distance(p.True, to);
+            p.True = far > 14 ? to : p.True + (to - p.True) * MathF.Min(1, _dt * 11);
+            p.At = Held(b, p.True, out var away);
+            p.Away += (away - p.Away) * MathF.Min(1, _dt * 6);
+            var speed = far > 14 || _dt <= 0 ? 0 : Vector2.Distance(p.True, was) / _dt;
             p.Speed += (speed - p.Speed) * MathF.Min(1, _dt * 9);
             p.Turn += Round(b.Turn - p.Turn) * MathF.Min(1, _dt * 10);
             float Go(float a, bool on, float fast) => a + ((on ? 1 : 0) - a) * MathF.Min(1, _dt * fast);
@@ -192,7 +196,7 @@ public sealed partial class View
                 continue;                   // a stone does not breathe
             p.Time += _dt;
             // the legs go where they go, the eyes stay on the enemy: backwards, sideways
-            var step = p.At - was;
+            var step = p.True - was;
             if (p.Speed > 1 && step.LengthSquared() > 1e-8f)
             {
                 var veer = Round(p.Turn - MathF.Atan2(step.X, step.Y));
@@ -200,7 +204,7 @@ public sealed partial class View
                 p.Veer += Round((back ? Round(veer + MathF.PI) : veer) - p.Veer) * MathF.Min(1, _dt * 9);
                 var leg = (int)MathF.Floor(p.Stride / MathF.PI);
                 p.Stride += _dt * (back ? -1 : 1) * Math.Clamp(1.9f * p.Speed, 5, 13);
-                if (p.Speed > 2 && (int)MathF.Floor(p.Stride / MathF.PI) != leg && !b.Has(Radar.Is.Alliance)) // a foot comes down
+                if (p.Speed > 2 && (int)MathF.Floor(p.Stride / MathF.PI) != leg && p.Away < 0.3f && !b.Has(Radar.Is.Alliance)) // a foot comes down
                     Drop(p.At.X, p.At.Y, foe ? 0.7f * b.Ring : 0.022f * _span, b.Has(Radar.Is.Boss) ? 0.50f : foe ? 0.25f : b.Has(Radar.Is.Me) ? 0.30f : 0.20f);
             }
             p.Hurt = MathF.Max(0, p.Hurt - _dt * 2.6f);
@@ -214,6 +218,14 @@ public sealed partial class View
             if (b.Has(Radar.Is.Boss) && !dead && b.Health is > 0 and < 0.15f && Dice.Of((int)(p.Time * 30), b.Id) > 0.93f)
                 Burst(p.At, 0.55f * p.Big, 1, _c.Lost, 0.14f, 0.02f, 0.9f, 0, 0.02f);
         }
+    }
+
+    // players a step behind the rim at most; enemies may stand well behind it, as many a boss does
+    private Vector2 Held(in Radar.Body b, Vector2 at, out float away)
+    {
+        at = Hold(at, b.Has(Radar.Is.Foe) ? 0.35f * _span : 1, out var beyond);
+        away = b.Has(Radar.Is.Foe) ? 0 : Math.Clamp(beyond / 3, 0, 1);
+        return at;
     }
 
     // ---------------------------------------------------------------- what the floor and the air say about it
@@ -609,6 +621,7 @@ public sealed partial class View
         if (b.Has(Radar.Is.Alliance))
             return;
         var (foe, me) = (b.Has(Radar.Is.Foe), b.Has(Radar.Is.Me));
+        var In = this.In * (1 - 0.4f * w.Away);
         var tone = ToneOf(b);
         var floor = On(w.At.X, w.At.Y, 0.006f * _span);
         var foot = pose.On(floor, out var scale);
@@ -685,7 +698,7 @@ public sealed partial class View
             var (v0, i0) = (p.DL.VtxBuffer.Size, p.DL.IdxBuffer.Size);
             Figure.Draw(ref p, own, body, new() { Time = w.Time, Run = w.Run, Stride = w.Stride, Veer = w.Veer, Cast = w.Cast, Style = w.Style, Charge = w.Charge, Do = w.Do, At = w.Into, Way = w.Way, Dash = w.Dash, Brace = w.Brace, Tired = w.Tired, Hurt = w.Hurt, Rise = w.Rise, Down = w.Down, Fall = w.Fall, Flinch = w.Flinch, Last = w.Last, Ease = ease },
                
-                new() { Tone = ToneOf(b), Glow = foe ? _c.Lost : me ? _c.Edge : _fighter, Key = foe || ally ? 0 : me ? 1 : 0.85f, Bright = In * (ally ? 0.75f : 1) * (w.Down > 0.5f ? 0.8f : 1), Grains = ally ? 0.4f : Math.Clamp(px / 230, 0.20f, 1), Rim = (me ? 1.35f : foe ? 1.25f : ally ? 0.7f : 1.0f) * Math.Clamp(px / (60 * _k), 0.55f, 1) * _k, Simple = ally, Hush = me ? 0.5f * _hush : _hush, Glitch = MathF.Max(Torn(b.Id, _clock - w.Came), w.Hurt > 0.45f && !foe ? 0.5f * w.Hurt : 0) });
+                new() { Tone = ToneOf(b), Glow = foe ? _c.Lost : me ? _c.Edge : _fighter, Key = foe || ally ? 0 : me ? 1 : 0.85f, Bright = In * (ally ? 0.75f : 1) * (w.Down > 0.5f ? 0.8f : 1) * (1 - 0.4f * w.Away), Grains = ally ? 0.4f : Math.Clamp(px / 230, 0.20f, 1), Rim = (me ? 1.35f : foe ? 1.25f : ally ? 0.7f : 1.0f) * Math.Clamp(px / (60 * _k), 0.55f, 1) * _k, Simple = ally, Hush = me ? 0.5f * _hush : _hush, Glitch = MathF.Max(Torn(b.Id, _clock - w.Came), w.Hurt > 0.45f && !foe ? 0.5f * w.Hurt : 0) });
             Lap("drawn");
             w.Still.Keep(p.DL, v0, i0, feet);
             Lap("kept");

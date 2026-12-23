@@ -159,7 +159,7 @@ public sealed partial class View
             }
         }
         for (var i = 0; i + 4 < r.Arrows.Length; i += 5)
-            Arrow(ref p, pose, new(r.Arrows[i], r.Arrows[i + 1]), new(r.Arrows[i + 2], r.Arrows[i + 3]), r.Arrows[i + 4] > 0 ? _hot : _c.Safe, 0.8f);
+            Arrow(ref p, pose, Hold(new(r.Arrows[i], r.Arrows[i + 1]), 1, out _), Hold(new(r.Arrows[i + 2], r.Arrows[i + 3]), 1, out _), r.Arrows[i + 4] > 0 ? _hot : _c.Safe, 0.8f);
         // which way enemies look: their front is where the cleaves go
         foreach (var w in _players.Values)
             if (w.Now.Has(Radar.Is.Foe) && w.Now.Has(Radar.Is.Boss) && w.Seen > _clock - 0.5)
